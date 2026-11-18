@@ -79,11 +79,9 @@ Each model must be run to produce its answer, so cost is cumulative:
 Charging the same way in both modes would be wrong: it would either undercharge cascading or overcharge routing.
 Router cost is added in both, so a cheap router is not flattered relative to a costly one; results without it are reported in the appendix.
 Routers never see the ground-truth answer, the correctness score, $n_q$, the difficulty tag or any other model's correctness; the prompt builders assert this.
-% TODO(Phase 2): keep this sentence only once src/prompts.py and tests/test_no_leakage.py implement the assertion.
 
 \subsection{Routers}
 \label{sec:routers}
-% TODO(Phase 2): fill with exact model IDs, pinned Jev version, prices, date, and final prompt phrasings.
 Each router outputs $p_{qk}$ for every query-rung pair, in each mode it supports.
 \textbf{R1 (\jev)}: one yes/no question per ladder model in query-only mode, and one question per query-model pair in query+answer mode, through OpenRouter's Decisions API at a pinned model version.
 \textbf{R2 (prompted LLM, stated probability)}: \texttt{gpt-6-luna} used as an ordinary chat model, a reasoning model with low reasoning effort, asked for the probability that the answer, or in query-only mode the named model, is correct.
@@ -129,5 +127,4 @@ We report Spearman correlations of routing AUC with AUROC and with ECE, and the 
 \label{sec:controls}
 The \emph{flat signal} (R5) validates the metrics: its within-rung AUROC must be exactly $0.5$ and its curve AUC must fall below the random router's.
 \emph{Temperature scaling} (R6) tests the cheap alternative; since it is monotone, AUROC must be unchanged, and we assert this in tests.
-% TODO(Phase 3): keep only once tests/test_calibrate.py exists. The oracle-ceiling test already exists (tests/test_cascade.py).
 The oracle frontier is a ceiling no router may exceed, also asserted in tests.
