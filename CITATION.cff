@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Jev as a Routing Signal: Calibration vs. Discrimination in Cascade Routing on Hard Queries"
+type: software
+authors:
+  - family-names: Seshadri
+    given-names: Prithvi
+    affiliation: "University of Pennsylvania"
+  - family-names: Balaji
+    given-names: Keshav
+    affiliation: "University of Pennsylvania"
+version: 0.0.0
+date-released: "2026-11-18"
+repository-code: "https://github.com/prith27/jev-routing"
