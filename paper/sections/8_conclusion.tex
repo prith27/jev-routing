@@ -1,0 +1,6 @@
+\section{Conclusion}
+\label{sec:conclusion}
+We separated calibration from discrimination for cascade routers and used \jev, a model trained for calibration, as a natural experiment.
+Against a same-interface control, \jev's calibration was not better, though its discrimination was; a single fitted parameter cut calibration error for every router without changing any routing decision; and no router, \jev\ included, beat Best Single or a random router on cost and accuracy.
+The shortfall is concentrated in hard queries, where only a router trained on labeled in-domain data discriminated above chance in both modes.
+For router design this points to measuring within-rung discrimination on hard subsets and to labeled, task-specific signals, not to better-calibrated general confidence.

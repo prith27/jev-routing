@@ -1,0 +1,26 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Routing and cascades.}
+FrugalGPT proposes LLM cascades that learn which combinations of models to use for different queries in order to reduce cost while keeping or improving accuracy~\citep{chen2023frugalgpt}.
+Hybrid LLM trains a router that assigns each query to a small or a large model according to its predicted difficulty, with a desired quality level that can be tuned at test time to trade quality for cost~\citep{ding2024hybridllm}.
+RouteLLM learns routers that choose between a stronger and a weaker model at inference time, using human preference data~\citep{ong2024routellm}.
+RouterBench~\citep{hu2024routerbench} and LLMRouterBench~\citep{li2026llmrouterbench} evaluate routers against recorded outputs of many models, which is what makes controlled comparison and the simulator in Section~\ref{sec:setup} possible.
+LLMRouterBench reports that many routers perform similarly, that several do not reliably beat a simple baseline, that a sizable gap to the oracle remains, and that the choice of embedding backbone has limited influence~\citep{li2026llmrouterbench}.
+These works build or compare routers; we do not propose a new router.
+We ask which property of the router's confidence signal, calibration or discrimination, limits cascade performance, a distinction these evaluations do not separate.
+
+\paragraph{Confidence from language models.}
+Language models can be asked whether their own answers are correct, and the resulting probabilities carry signal~\citep{kadavath2022know}.
+Verbalized confidences from models fine-tuned with human feedback can be better calibrated than their token probabilities~\citep{tian2023justask}, and a broader empirical comparison of elicitation strategies finds that LLMs tend to be overconfident when verbalizing confidence, with improvements from some strategies but substantial room remaining~\citep{xiong2024can}.
+Our prompted-LLM router uses verbalized probability, one of the elicitation styles these papers study.
+Our contribution is not a new elicitation method but a measurement of what each style delivers for routing, separated into calibration and discrimination.
+
+\paragraph{Calibration methods.}
+Temperature scaling, a one-parameter post-hoc rescaling of confidence, is a simple and effective calibration fix for neural classifiers~\citep{guo2017calibration}.
+We use it as the control that asks whether adopting a calibration-trained model offers anything beyond a fitted scalar; because it is monotone, it leaves AUROC unchanged by construction.
+
+\paragraph{LLM judges.}
+LLM evaluators can recognize their own outputs and rate them more favorably~\citep{panickssery2024selfpref}.
+Our prompted-LLM router sees the answers of several models, among them OpenAI models, so self-preference could inflate or deflate its scores for those answers.
+We treat this as a limitation and plan a small spot-check with a non-OpenAI judge (Section~\ref{sec:limitations}).

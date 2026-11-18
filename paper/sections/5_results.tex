@@ -1,0 +1,145 @@
+\section{Results}
+\label{sec:results}
+
+All numbers are on the held-out test split (\nTest{} queries: \nTestHard{} hard, \nTestReg{} regular), for the L3 ladder unless stated, with $95\%$ bootstrap intervals over test queries in brackets.
+Every figure quoted here is generated from \texttt{results/tables/} (Section~\ref{sec:setup}).
+We report results as they came out; several do not match the hypotheses of Section~\ref{sec:rqs}.
+
+\paragraph{Headline.}
+In this setting no router, including \jev, beats Best Single or even a random router on the cost-accuracy curve (Figure~\ref{fig:curves}, Table~\ref{tab:main}).
+Query-only routing AUCs lie between \mRaucLunaQoV{} and \mRaucTrnQoV{}, against \rRndAucAllQo{} for the random router and \rOrcAucAllQo{} for the oracle frontier; the maximum accuracy any router reaches at or below Best Single's cost exceeds Best Single's \rBsAccAllQo{} by at most \mGainTrnQoV{} (\jev: \mGainJevQo{}).
+In query+answer mode every router is \emph{worse} than Best Single at Best Single's cost (\jev: \mGainJevQa{}), because a cascade pays for the cheap models it runs first.
+The flat control behaves as it must (within-rung AUROC \mWrFlatQoV{}, routing AUC \mRaucFlatQoV{}, below the random router).
+Router cost is negligible: including it changes no routing AUC by more than $0.003$ (Appendix Table~\ref{tab:costonoff}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fig2_cost_accuracy_L3.pdf}
+\caption{Cost--accuracy curves, L3, test set, router cost included. Every router sits close to the random router's curve, far below the oracle frontier. Generated from \texttt{results/tables/} by \texttt{scripts/04\_analyze.py}.}
+\label{fig:curves}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\input{tables/results_main}
+\caption{Main results, L3, test, all queries (raw), point estimates; $95\%$ intervals are in Appendix Table~\ref{tab:maince}. ``+T'' is the router after temperature scaling fitted on validation. Within-rung AUROC removes the between-model component that pooled AUROC contains; pooled AUROC is in Appendix Table~\ref{tab:pooled}. Generated from \texttt{results/tables/main\_L3.csv}.}
+\label{tab:main}
+\end{table}
+
+\subsection{RQ1: calibration}
+In query-only mode \jev\ is much better calibrated than \texttt{gpt-6-luna} used as a chat model (ECE \mEceJevQo{} against \mEceLunaQo{}; difference \dJevLunaEceQo{}), but it is \emph{not} better calibrated than the same model behind OpenAI's Decisions API (\mEceDecQo{}; difference \dJevDecEceQo{}).
+\jev\ has a lower Brier score than the Decisions model (difference \dJevDecBrierQo{}).
+With the answer shown the three routers are indistinguishable on ECE (\jev\ minus Decisions \dJevDecEceQa{}; \jev\ minus Luna chat \dJevLunaEceQa{}), and all three are poorly calibrated (\mEceJevQa{}, \mEceDecQa{}, \mEceLunaQa{}).
+A trained embedding classifier is far better calibrated than any of them (ECE \mEceTrnQo{} query-only, \mEceTrnQa{} with the answer; \jev\ minus trained \dJevTrnEceQo{} and \dJevTrnEceQa{}).
+H1 is therefore supported only against the chat LLM, not against the like-for-like Decisions control, and not against the trained baseline.
+
+\subsection{RQ2: discrimination}
+Pooled over all queries, \jev\ discriminates substantially better than the Decisions model it is paired with (AUROC difference \dJevDecAurocQo{} query-only, \dJevDecAurocQa{} with the answer; within-rung \dJevDecWrQo{}), so H2 is not supported for that comparison.
+Against the Luna chat model the difference is small and not clearly nonzero (\dJevLunaAurocQo{} pooled, \dJevLunaWrQo{} within rung).
+The same underlying model discriminates very differently depending on the interface: Luna as a chat model with reasoning reaches pooled AUROC \mAurocLunaQo{}, the Decisions API \mAurocDecQo{} (difference \dDecLunaAurocQo{}).
+The trained baseline reaches \mAurocTrnQo{}.
+The big caveat is where this discrimination lives (Section~\ref{sec:hardreg}).
+
+\subsection{RQ3: which property predicts routing gain}
+Figure~\ref{fig:money} plots calibration error against discrimination for every router variant, mode and ladder, colored by routing AUC; Table~\ref{tab:corr} gives the correlations.
+Pooling the raw routers (no temperature-scaled copies, no flat), discrimination tracks routing quality ($\rho$ between routing AUC and AUROC \cRawPRa{}) while calibration does not ($\rho$ with ECE \cRawPRe{}); controlling for ECE, AUROC keeps its association (partial \cRawPPa{}), whereas ECE controlling for AUROC does not (partial \cRawPPe{}).
+Including the temperature-scaled copies (\cNoFlatN{} points) gives the same picture (partial AUROC \cNoFlatPPa{}, partial ECE \cNoFlatPPe{}).
+This is only partly robust: after centering within each (mode, ladder) group, the AUROC association weakens to \cRawCRa{} and ECE shows a modest negative association with routing AUC (\cRawCRe{}; partial \cRawCPe{}).
+With \cRawN{} non-independent points these correlations are suggestive, not conclusive.
+H3 is supported in the pooled analysis and weaker within groups.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{../results/figures/fig1_money_plot.pdf}
+\caption{Calibration error (ECE) against discrimination (within-rung AUROC) for each router variant; color is routing curve AUC, circles are query-only and squares query+answer; small markers are L13. Temperature scaling moves points left without moving them up or changing their color.}
+\label{fig:money}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{\input{tables/results_corr}}
+\caption{Spearman and partial correlations of routing AUC with AUROC and ECE across router variants, with bootstrap intervals. ``Centered'' removes each (mode, ladder) group's mean. Generated from \texttt{results/tables/correlations.csv}.}
+\label{tab:corr}
+\end{table}
+
+\subsection{RQ4: seeing the answer}
+Showing the router the model's answer raises discrimination, but modestly (Figure~\ref{fig:qoqa}): pooled AUROC rises by \sJevAuroc{} for \jev, \sDecAuroc{} for the Decisions model, \sLunaAuroc{} for Luna chat and \sTrnAuroc{} for the trained baseline.
+The gain in routing AUC is smaller still (\sJevRauc{} for \jev, \sDecRauc{} for Decisions).
+The effect of seeing the answer on discrimination is thus of the same order as, not much larger than, the difference between \jev\ and the Decisions model (\dJevDecAurocQo{}), so H4 is not supported in the form stated.
+Seeing the answer also makes \jev\ and the Decisions model \emph{worse} calibrated (\sJevEce{} and \sDecEce{} in ECE) while Luna chat becomes better calibrated (\sLunaEce{}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fig4_qo_vs_qa_auroc.pdf}
+\caption{Within-rung AUROC without and with the model's answer, by router, on hard and regular queries (L3, test). On hard queries only the trained baseline is clearly above chance in both modes.}
+\label{fig:qoqa}
+\end{figure}
+
+\subsection{RQ5: temperature scaling}
+One fitted number reduces calibration error for every router (Table~\ref{tab:temp}): for example Luna chat query-only from \mEceLunaQo{} to \mEceLunaTQo{}, and the Decisions model with the answer from \mEceDecQa{} to \mEceDecTQa{}.
+It changes neither AUROC nor routing AUC (\dLunaTLunaRaucQo{} and \dDecTDecRaucQa{} in routing AUC).
+For the chat LLM, temperature scaling closes \hFracLunaQo{} of its query-only ECE gap to \jev, so H5 holds for that router.
+For the Decisions model there is no ECE gap to close (\dJevDecEceQo{}), and after scaling the Decisions model is at least as well calibrated as scaled \jev\ (\mEceDecTQo{} against \mEceJevTQo{} query-only, intervals overlapping; \mEceDecTQa{} against \mEceJevTQa{} with the answer, clearly lower), so the ratio is not meaningful there.
+The unchanged routing AUC is not an empirical surprise: temperature scaling is monotone and a single threshold is swept over all values, so the set of achievable policies is identical.
+Threshold $\tau=0.5$ is also a fixed point of the map, so even the ``no tuning'' threshold is unaffected.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{\input{tables/results_temp}}
+\caption{Temperature scaling (fitted on validation), L3, test, all queries. Generated from \texttt{results/tables/temperatures.csv} and \texttt{main\_L3.csv}.}
+\label{tab:temp}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fig3_reliability.pdf}
+\caption{Reliability diagrams for \jev, the Decisions model and Luna chat, raw and temperature-scaled, query-only and with the answer (L3, test).}
+\label{fig:rel}
+\end{figure}
+
+\subsection{Hard versus regular queries}
+\label{sec:hardreg}
+The discrimination that routers show overall lives in the regular queries.
+On hard queries the within-rung AUROC of \jev\ is \mWrJevQoHard{} query-only and \mWrJevQaHard{} with the answer, Luna chat \mWrLunaQoHard{} and \mWrLunaQaHard{}, and the Decisions model \mWrDecQoHard{} and \mWrDecQaHard{}: indistinguishable from chance in every case except Luna chat with the answer.
+On regular queries the same routers reach \mWrJevQoReg{} (\jev), \mWrLunaQoReg{} (Luna chat) and \mWrDecQoReg{} (Decisions) query-only.
+Only the trained baseline discriminates on hard queries (\mWrTrnQoHard{} query-only).
+Routing quality follows: on hard queries routing AUCs are \mRaucJevQoHard{} (\jev), \mRaucLunaQoHard{} and \mRaucDecQoHard{} against \mRaucTrnQoHard{} for the trained baseline, and no router gains over Best Single (\jev\ \mGainJevQoHard{} query-only, \mGainJevQaHard{} with the answer).
+On the hard test queries the cheap and mid rungs of L3 are right only \rungAccHardOne{}\% and \rungAccHardTwo{}\% of the time (strong rung \rungAccHardThree{}\%), so there is little for a router to find: even the oracle reaches only \rOrcAccHardQo{} against \rBsAccHardQo{} for Best Single.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{\input{tables/results_hardreg}}
+\caption{AUROC (pooled) and routing AUC on hard and regular queries, L3, test. Pooled AUROC on hard queries is inflated by the between-model component (the flat control scores \mAurocFlatQoHardV{} there), so within-rung AUROC is quoted in the text. Generated from \texttt{results/tables/main\_L3.csv}.}
+\label{tab:hardreg}
+\end{table}
+
+\subsection{Robustness and secondary results}
+\paragraph{L13 ladder.}
+With all thirteen models the picture is the same (Jev and the Decisions model only): discrimination \mAurocJevQoLt{} and \mAurocDecQoLt{} query-only, routing AUC \mRaucJevQoLt{} and \mRaucDecQoLt{} against \rRndAucAllQoLt{} for the random router and \rOrcAucAllQoLt{} for the oracle, and gain over Best Single \mGainJevQoLt{} and \mGainDecQoLt{}.
+The oracle's headroom is far larger here (frontier AUC \rOrcAucAllQoLt{}) because some model among the thirteen solves every non-unsolvable query; routers capture almost none of it.
+
+\paragraph{Threshold transfer.}
+We choose $\tau^\ast$ on validation as the cheapest threshold that matches Best Single's validation accuracy.
+By construction every router then operates at Best Single's accuracy, so validation and test agree closely (Table~\ref{tab:transfer}) and the result says little about calibration; what it does show is that matching Best Single saves almost nothing: at matched accuracy the query-only cost saving is at most \mSavTrnQo{} of Best Single's cost for the trained baseline (\mSavJevQo{} for \jev), and with the answer shown matching it costs more, not less (\mSavJevQa{} for \jev).
+The informative variant is the fixed natural threshold $\tau=0.5$, where calibration matters directly: test accuracy is \mFixAccTrnQoV{} for the trained baseline, \mFixAccJevQoV{} for \jev, \mFixAccDecQoV{} for the Decisions model and only \mFixAccLunaQoV{} for the badly calibrated Luna chat, against \rBsAccAllQo{} for Best Single, with correspondingly lower cost.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{\input{tables/results_transfer}}
+\caption{Threshold transfer, L3. Tuned: $\tau^\ast$ chosen on validation and applied to test. Fixed: $\tau=0.5$. Generated from \texttt{results/tables/transfer.csv}.}
+\label{tab:transfer}
+\end{table}
+
+\paragraph{Hypothesis summary.}
+\begin{description}
+  \item[H1] \emph{Mixed.} \jev\ is better calibrated than the chat LLM in query-only mode but not than the Decisions control, and not than the trained baseline.
+  \item[H2] \emph{Not supported} against the Decisions control (\jev\ discriminates better); not distinguishable from Luna chat.
+  \item[H3] \emph{Supported pooled, weaker within groups.} AUROC predicts routing quality, ECE does not once AUROC is controlled in the pooled analysis.
+  \item[H4] \emph{Not supported} as stated: seeing the answer helps discrimination modestly.
+  \item[H5] \emph{Supported} for the chat LLM; undefined for the Decisions model, which has no calibration gap to \jev.
+\end{description}

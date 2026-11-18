@@ -1,0 +1,17 @@
+\section{Limitations}
+\label{sec:limitations}
+\begin{itemize}
+  \item \textbf{Simulation on precomputed answers.} Routing is simulated from recorded model outputs, not deployed. Costs are the recorded per-query costs of each model plus the router's own cost.
+  \item \textbf{Sample and difficulty definition.} Hard means one or two of the thirteen models correct, computed from the same outcomes we evaluate. Absolute accuracies are not comparable to published benchmark numbers, and hard-query results are dominated by HLE and SimpleQA, with AIME and LiveMathBench contributing almost none. Seven of ten candidate datasets are used. The test split has \nTest{} queries (\nTestHard{} hard), so intervals are wide.
+  \item \textbf{One draw per request.} Each router's scores come from a single draw per request, cached. \jev\ is slightly noisy and the Luna chat router substantially so in our pilot (Appendix), so a single run of the latter is a noisy measurement; the decisions model was deterministic. We did not repeat the full run.
+  \item \textbf{Prompt phrasing chosen on 100 validation queries} by lowest Brier score, which is noisy; all phrasings are reported in the appendix.
+  \item \textbf{Judge and ladder overlap.} Both Luna routers are OpenAI models judging answers that include two OpenAI models on the ladder. We did not run the planned non-OpenAI spot check for self-preference.
+  \item \textbf{Vendor claims.} \jev's calibration training is a vendor claim with no technical report we could find; OpenAI does not describe how its decisions probabilities are calibrated. \jev\ cannot be fine-tuned. The \jev\ endpoint we used is labelled alpha and its interface may change.
+  \item \textbf{Single global threshold.} A single threshold across rungs is used, as in the proposal; this is what makes temperature scaling inert for routing. Per-rung thresholds were not studied.
+  \item \textbf{Trained baseline.} It is trained and tested on the same seven datasets, so part of its advantage may be dataset identity.
+  \item \textbf{Correlation analysis.} It rests on \cRawN{} raw-router points (\cNoFlatN{} with temperature-scaled copies), which are not independent, and intervals come from resampling queries only.
+  \item \textbf{L13 and bootstrap size.} The thirteen-model ladder was run for \jev\ and the decisions model only, with $300$ bootstrap resamples instead of $1{,}000$.
+  \item \textbf{H5 ratio.} The share of a calibration gap closed is unstable when the gap is near zero, as it is for the Decisions model.
+  \item \textbf{Data issue found and fixed.} In SimpleQA the bundle's prediction field is the grader's verdict; we withheld it (Section~\ref{sec:data}). Pilot numbers from before the fix moved by less than $0.01$ AUROC.
+  \item \textbf{A planned router dropped.} The logprob router (R3) was dropped because the chosen model does not expose logprobs; an earlier pilot with an older model was discarded.
+\end{itemize}

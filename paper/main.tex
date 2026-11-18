@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+% TODO(Phase 0): swap in the NeurIPS (or course-required) style file per configs/default.yaml.
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Numbers generated from results/tables/*.csv by scripts/06_paper_tables.py (make paper-tables)
+\input{tables/numbers}
+\IfFileExists{tables/results_numbers.tex}{\input{tables/results_numbers}}{}
+
+\newcommand{\jev}{Jev}
+\newcommand{\ece}{ECE}
+\newcommand{\auroc}{AUROC}
+
+\title{Jev as a Routing Signal: Calibration vs.\ Discrimination\\in Cascade Routing on Hard Queries}
+\author{Prithvi Seshadri \and Keshav Balaji\\[0.5ex]\normalsize University of Pennsylvania}
+\date{}
+
+\begin{document}
+\maketitle
+\input{sections/abstract}
+\input{sections/1_introduction}
+\input{sections/2_background}
+\input{sections/3_related_work}
+\input{sections/4_setup}
+\input{sections/5_results}
+\input{sections/6_discussion}
+\input{sections/7_limitations}
+\input{sections/8_conclusion}
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\appendix
+\input{sections/appendix}
+\end{document}

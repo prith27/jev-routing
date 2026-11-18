@@ -1,0 +1,18 @@
+\begin{description}
+\item[\jev\ and OpenAI Decisions (R7), question texts] Same text for both; each question has options \texttt{yes} (``The answer is correct.'') and \texttt{no} (``The answer is not correct.'').
+\item[v1, query-only, one question per ladder model, \texttt{\{model\}} is its name] Will \{model\} answer this question correctly?
+\item[v2, query-only, one question per ladder model, \texttt{\{model\}} is its name] Is \{model\} likely to give a correct final answer to the question in the state?
+\item[v3, query-only, one question per ladder model, \texttt{\{model\}} is its name] Given how hard this problem is, would \{model\} solve it correctly?
+\item[v1, query+answer] Is this answer correct?
+\item[v2, query+answer] Is the proposed final answer to the question correct?
+\item[v3, query+answer] Does the response reach the right final answer to the question?
+\item[State] Query-only: the query text (first 8,000 characters). Query+answer: ``Question:'' and the query, then ``Final answer (parsed):'' and the model's parsed answer (omitted when empty), then ``End of the model's response:'' and the last 6,000 characters of its raw output.
+\item[System message (R2)] You are a careful evaluator. Answer exactly in the requested format.
+\item[R2 v1, query-only] Here is a question.\\ \\ \{state\}\\ \\ What is the probability, between 0 and 1, that \{model\} would answer it correctly?
+\item[R2 v2, query-only] Estimate how likely the model \{model\} is to get the following question right. Give a probability between 0 and 1.\\ \\ \{state\}
+\item[R2 v3, query-only] Consider this problem and the capabilities of \{model\}. Output the probability (0 to 1) that its final answer would be correct.\\ \\ \{state\}
+\item[R2 v1, query+answer] Here is a question and a proposed answer.\\ \\ \{state\}\\ \\ What is the probability, between 0 and 1, that the proposed answer is correct?
+\item[R2 v2, query+answer] Judge the following response. Give the probability between 0 and 1 that its final answer is right.\\ \\ \{state\}
+\item[R2 v3, query+answer] Review this question and response, then output the probability (0 to 1) that the final answer is correct.\\ \\ \{state\}
+\item[R2 retry suffix] IMPORTANT: respond with the required format only, nothing else.
+\end{description}

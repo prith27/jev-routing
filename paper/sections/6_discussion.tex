@@ -1,0 +1,34 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the data show, and what is interpretation.}
+The measured facts are in Section~\ref{sec:results}.
+The readings below are ours, and each says which fact it rests on.
+
+\paragraph{Cascades do not pay in this regime, whatever the confidence signal.}
+No router beat Best Single, and routing AUCs sit at or below the random router's, far under the oracle's (Figure~\ref{fig:curves}).
+This is consistent with LLMRouterBench's report that many routers do not reliably beat a simple baseline~\citep{li2026llmrouterbench}, and our hard-query oversampling makes the regime harsher.
+One mechanical reason is visible in the reference numbers: on hard test queries the cheap and mid rungs are right only \rungAccHardOne{}\% and \rungAccHardTwo{}\% of the time, so a router that correctly sends such queries upward gains little over always using the strong model, while every query it keeps on a cheap rung is usually wrong.
+
+\paragraph{The signal is missing on hard queries, and calibration is not what is missing.}
+Within-rung discrimination is $0.7$--$0.8$ on regular queries but not above chance on hard ones for \jev, the Decisions model and (query-only) Luna chat.
+Only the trained baseline, which has seen labeled queries from the same datasets, discriminates on hard queries in both modes; Luna chat does so only when it sees the answer.
+A reading consistent with this: a router that reads only the query, or a query and an answer, with no training on whether such queries get solved, has little to go on for exactly the queries where routing would matter, so ``better uncertainty'' from a general model is not the missing ingredient.
+Our data do not show \emph{why} the trained model succeeds; part of it may be learning dataset identity, since it is trained and tested on the same seven datasets.
+
+\paragraph{Calibration is fixable, and in this setting nearly irrelevant to routing by construction.}
+A one-parameter rescaling removes much of every router's calibration error without changing a single routing decision (Table~\ref{tab:temp}).
+This is partly a mathematical consequence of a monotone map and a single swept threshold, and $\tau=0.5$ is invariant under it, so the result should not be over-read: it shows that, for a global-threshold cascade, calibration error that temperature scaling can repair cannot matter.
+It does not show that calibration is irrelevant if thresholds are set differently per rung or by a target other than accuracy.
+The cross-router correlations (Table~\ref{tab:corr}) are the empirical evidence beyond this identity, and they are weaker than the identity suggests once groups are centered.
+
+\paragraph{\jev's advantage is discrimination relative to its same-interface control, not calibration.}
+Against OpenAI's decisions model, which exposes the same interface, \jev\ is not better calibrated but is substantially better at discrimination (Section~\ref{sec:results}).
+The vendor's calibration claim therefore does not distinguish \jev\ from a comparable model in our data, while the discrimination difference does.
+We cannot say what causes it: the two models differ in many ways besides training for calibration, and OpenAI does not describe how its probabilities are produced.
+The same underlying model used as a chat model with reasoning discriminates about as well as \jev\ and much better than behind its Decisions interface, so the interface and the amount of computation per query matter at least as much as how the probabilities were trained.
+Hidden reasoning also makes that chat router noisy: identical requests gave draw-to-draw correlations of \nzLunaQoCorr{} (query-only) and \nzLunaQaCorr{} (with the answer) in our pilot, against \nzJevQoCorr{} for \jev\ (Appendix).
+
+\paragraph{Implications for router design.}
+Evaluate routers on discrimination within a rung and on hard subsets, not only pooled metrics, which can be dominated by the difference between models; report the router's own cost; and treat a labeled, in-domain signal as the baseline to beat before adopting a general confidence model.
+Seeing the model's answer helped discrimination only modestly, so the case for verifiers over better priors is weaker in our data than we expected.

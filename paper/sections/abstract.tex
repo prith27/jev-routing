@@ -1,0 +1,9 @@
+\begin{abstract}
+Cascade routers send a query to a cheap model first and escalate when a confidence score says the answer is probably wrong, but recent benchmarks find they often fail to beat simple baselines, especially on hard queries.
+``Uncertainty'' bundles two properties: calibration (do scores mean what they say) and discrimination (are right answers scored higher than wrong ones).
+We measure them separately, using \jev, a decision model trained for calibration, as a natural experiment, on \nSample{} queries from seven benchmarks with precomputed answers from thirteen models, under routing and cascading cost rules.
+Compared with OpenAI's decisions model behind the same interface, \jev\ is not better calibrated but discriminates better; temperature scaling cuts every router's calibration error without changing any routing decision; and no router, \jev\ included, beats Best Single or a random router on the cost-accuracy curve.
+On hard queries the routers are close to chance within a rung, except a trained embedding classifier (and the Luna chat model once it sees the answer).
+Seeing the model's answer raises discrimination only modestly.
+Better-calibrated general confidence is not what cascades are missing in this setting.
+\end{abstract}
