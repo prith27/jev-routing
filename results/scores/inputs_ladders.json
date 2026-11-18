@@ -1,0 +1,22 @@
+{
+  "L3": [
+    "Deepseek-v3-0324",
+    "GPT-5-chat",
+    "GPT-5-medium"
+  ],
+  "L13": [
+    "Deepseek-v3-0324",
+    "Qwen3-235b-a22b-2507",
+    "Deepseek-v3.1-terminus",
+    "Kimi-k2-0905",
+    "Intern-s1",
+    "GPT-5-chat",
+    "Qwen3-235b-a22b-thinking-2507",
+    "Claude-sonnet-4",
+    "Gemini-2.5-flash",
+    "Deepseek-r1-0528",
+    "GLM-4.6",
+    "GPT-5-medium",
+    "Gemini-2.5-pro"
+  ]
+}

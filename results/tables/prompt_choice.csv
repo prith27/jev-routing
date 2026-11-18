@@ -1,0 +1,7 @@
+router,mode,variant,brier,parse_rate
+jev,qa,v1,0.23105833366666664,1.0
+jev,qo,v1,0.22150233333333333,1.0
+luna_stated,qa,v3,0.24312202126666668,1.0
+luna_stated,qo,v1,0.276907,1.0
+openai_decisions,qa,v1,0.29161400239999996,1.0
+openai_decisions,qo,v2,0.23784033333333335,1.0

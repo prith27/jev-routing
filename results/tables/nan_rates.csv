@@ -1,0 +1,11 @@
+router,mode,ladder,variant,n,n_nan,nan_rate
+jev,qa,L13,v1,26000,0,0.0
+jev,qa,L3,v1,6000,0,0.0
+jev,qo,L13,v1,26000,0,0.0
+jev,qo,L3,v1,6000,0,0.0
+luna_stated,qa,L3,v3,6000,0,0.0
+luna_stated,qo,L3,v1,6000,0,0.0
+openai_decisions,qa,L13,v1,26000,0,0.0
+openai_decisions,qa,L3,v1,6000,0,0.0
+openai_decisions,qo,L13,v2,26000,10,0.0003846153846153846
+openai_decisions,qo,L3,v2,6000,2,0.0003333333333333333
