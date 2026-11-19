@@ -5,7 +5,7 @@ The measured facts are in Section~\ref{sec:results}; the readings below are ours
 \paragraph{On hard queries the missing ingredient is information, not calibration.}
 General-purpose routers read a query, or a query and an answer, with no training on whether such queries get solved.
 On regular queries that is enough to rank answers well above chance, even within a single benchmark.
-On hard queries it is not: within a rung they are at chance, and they stay at chance on the hard queries the ladder can solve, so the result is not explained by a ladder with nothing to route between (Section~\ref{sec:hard}).
+On hard queries it is not: within a rung they are at chance in query-only mode, and the one exception, Luna chat with the answer, falls to chance once measured within a dataset; this holds on the hard queries the ladder can solve as well, so the result is not explained by a ladder with nothing to route between (Section~\ref{sec:hard}).
 Better calibration cannot supply a ranking that is not there, which is why a model trained for calibration does not change the picture.
 
 \paragraph{What ``labeled signal'' buys is mostly the benchmark.}

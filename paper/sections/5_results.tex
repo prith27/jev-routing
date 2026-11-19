@@ -16,6 +16,8 @@ Seeing the answer helps on regular queries (Luna chat \mWrLunaQaReg{}, \jev\ \mW
 On hard test queries the cheap and mid rungs of L3 are right only \rungAccHardOne{}\% and \rungAccHardTwo{}\% of the time, and many hard queries are solved only by models off the ladder, so one might object that there is nothing to route between.
 The \emph{hard, solvable on L3} subset answers this: on these \nTestHardSolv{} queries some rung is always right (the cheap and mid rungs \rungAccSolvOne{}\% and \rungAccSolvTwo{}\% of the time, the strong rung \rungAccSolvThree{}\%), the oracle reaches accuracy \rOrcAccSolvQo{} against \rBsAccSolvQo{} for Best Single, and its routing AUC is \rOrcAucSolvQo{} against \rRndAucSolvQo{} for a random router.
 The general routers stay at chance there in query-only mode (within-rung AUROC \mWrJevQoSolv{} for \jev, \mWrDecQoSolv{} for Decisions, \mWrLunaQoSolv{} for Luna chat), and their routing AUCs (\mRaucJevQoSolvV{}, \mRaucDecQoSolvV{}, \mRaucLunaQoSolvV{}) are at or below the random router's.
+The dataset-ID control is also below it (\mRaucDsetQoSolvV{}).
+The trained router is the one router whose routing AUC is above the random router's there (\mRaucTrnQoSolv{}), though its interval just reaches the random value.
 
 \paragraph{Labeled data helps, and most of the help is the dataset.}
 The trained router is the only one above chance on hard queries in both modes (within-rung AUROC \mWrTrnQoHard{} query-only).

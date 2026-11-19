@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 On the queries where routing matters most, general-purpose confidence is at chance, calibrated or not.
-Separating calibration from discrimination, and measuring discrimination within a rung and within a dataset, shows that the general routers we tested, including \jev, a model trained for calibration, carry real per-query signal on regular queries and none on hard ones, even on hard queries the ladder can solve.
+Separating calibration from discrimination, and measuring discrimination within a rung and within a dataset, shows that the general routers we tested, including \jev, a model trained for calibration, carry real per-query signal on regular queries and none on hard ones once benchmark identity is removed, even on hard queries the ladder can solve.
 Only labeled in-domain data helped there, and most of that help was knowing the benchmark.
 Calibration was repairable with one parameter and, with a global threshold, irrelevant to routing decisions; no router beat the best single model on cost and accuracy.
 For router design this points to cheap, labeled, task-specific signals and to evaluations that control for model and benchmark identity, not to better-calibrated general confidence.
