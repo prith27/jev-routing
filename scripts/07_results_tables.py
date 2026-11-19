@@ -143,6 +143,13 @@ def write_number_macros(main3, refs, pdf, cr) -> None:
         mac("spendCalls", f"{len(s_):,}")
         for k, nm in (("jev", "Jev"), ("luna_stated", "Luna"), ("openai_decisions", "Dec"), ("openai_embedding", "Emb")):
             mac("spend" + nm, f"{s_[s_.router == k].usd.sum():.2f}")
+    rc = TAB / "router_cost_onoff.csv"
+    if rc.exists():                                   # largest change in routing AUC from including the router's own cost (L3, all queries)
+        e = pd.read_csv(rc); e = e[(e.ladder == "L3") & (e.group == "all_raw")]
+        pv = e.pivot_table(index=["mode", "variant"], columns="router_cost_included", values="curve_auc")
+        d = (pv[True] - pv[False]).abs()
+        luna = d.index.get_level_values("variant").str.startswith("luna_stated")
+        mac("rcMaxAll", fmt(d.max())); mac("rcMaxNonLuna", fmt(d[~luna].max()))
     nr = TAB / "nan_rates.csv"
     if nr.exists():
         for r in pd.read_csv(nr).itertuples():

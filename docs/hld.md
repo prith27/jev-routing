@@ -38,7 +38,7 @@ We have a ladder of LLMs ordered from cheapest to most expensive. For each query
 
 ### 2.2 Why it matters
 
-- LLMRouterBench (Li et al., 2026; Findings of ACL 2026) found that several recent routers, including commercial ones, fail to reliably beat a simple baseline (Best Single); the best methods gain up to about 4% average accuracy over it.
+- LLMRouterBench (Li et al., 2026, arXiv:2601.07206) found that several recent routers, including commercial ones, fail to reliably beat a simple baseline (Best Single); the best methods gain up to about 4% average accuracy over it.
 - It reports that binary routers such as HybridLLM and FrugalGPT struggle to trade cost for savings while preserving Best Single accuracy.
 - On queries where at most three experts answer correctly (410 queries, 11.9% of their test set), the two routers they report on, Avengers and EmbedLLM, reach 24.6% and 23.2% accuracy. These are the cases where routing should pay off. (Our "hard" is stricter: 1 or 2 of 13 models correct.)
 - Their embedding ablation (default gte-qwen2-7B-instruct versus the 22.7M-parameter all-MiniLM-L6-v2) found no significant difference among GraphRouter, EmbedLLM and Avengers. The authors conclude embedding quality may not be the primary bottleneck. Our reading, that the bottleneck is uncertainty estimation, is an inference, not their claim.
