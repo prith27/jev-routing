@@ -1,68 +1,44 @@
 \section{Background}
 \label{sec:background}
 
-\subsection{Cascade routing}
-A \emph{ladder} is a list of $K$ models $m_1,\dots,m_K$ ordered from cheapest to most expensive.
-For a query $q$ and rung $k$, a router outputs $p_{qk}\in(0,1)$, its estimate of the probability that model $m_k$'s answer to $q$ is correct.
-Given a threshold $\tau$, the cascade accepts the first rung with $p_{qk}\ge\tau$ and otherwise moves up one rung; the last rung always accepts.
-Lowering $\tau$ accepts cheaper answers (lower cost, lower accuracy); raising it escalates more often.
-Sweeping $\tau$ traces a cost-accuracy curve, which is how routers are compared.
+\paragraph{Cascade routing.}
+A \emph{ladder} is a list of $K$ models ordered from cheapest to most expensive.
+For a query $q$ and rung $k$, a router outputs $p_{qk}\in(0,1)$, its estimate that model $k$'s answer is correct; the cascade accepts the first rung with $p_{qk}\ge\tau$ (the last rung always accepts), and sweeping $\tau$ traces a cost-accuracy curve.
 
-\subsection{Calibration versus discrimination}
-\label{sec:cal-vs-disc}
-Let $y_{qk}\in\{0,1\}$ indicate that $m_k$ answers $q$ correctly.
-A score is \emph{calibrated} if, among pairs with $p\approx s$, a fraction $\approx s$ are correct; we measure this with the expected calibration error (ECE) and the Brier score.
-It \emph{discriminates} if correct answers tend to receive higher scores than wrong ones; we measure this with the area under the ROC curve (AUROC), which depends only on the ranking of scores.
-The two are logically independent.
-Table~\ref{tab:abc} gives a toy illustration with two right and two wrong answers.
+\paragraph{Calibration versus discrimination.}
+A score is \emph{calibrated} if, among pairs with $p\approx s$, a fraction $\approx s$ are correct (measured by ECE and Brier score).
+It \emph{discriminates} if correct answers get higher scores than wrong ones (measured by AUROC, which depends only on the ranking).
+The two are independent (Table~\ref{tab:abc}).
+Without discrimination no threshold helps; without calibration a good threshold exists but must be tuned.
+\emph{Temperature scaling} replaces $p$ by $\sigma(\mathrm{logit}(p)/T)$ with $T$ fitted on held-out data~\citep{guo2017calibration}; it is monotone, so it can fix calibration but cannot change AUROC.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \small
-\begin{tabular}{@{}p{2.9cm}p{3.5cm}cc p{4.1cm}@{}}
+\begin{tabular}{@{}llccl@{}}
 \toprule
 Router & Scores (R, R, W, W) & Calibrated? & AUROC & Outcome \\
 \midrule
-A (flat) & $0.5,\,0.5,\,0.5,\,0.5$ & yes & $0.5$ & No threshold helps. \\
-B (overconfident) & $0.99,\,0.98,\,0.95,\,0.94$ & no & $1.0$ & Works at $\tau=0.965$ only. \\
-C (good) & $0.95,\,0.90,\,0.20,\,0.30$ & roughly & $1.0$ & Works near $\tau=0.5$. \\
+A (flat) & $0.5,\,0.5,\,0.5,\,0.5$ & yes & $0.5$ & no threshold helps \\
+B (overconfident) & $0.99,\,0.98,\,0.95,\,0.94$ & no & $1.0$ & works at $\tau=0.965$ only \\
+C (good) & $0.95,\,0.90,\,0.20,\,0.30$ & roughly & $1.0$ & works near $\tau=0.5$ \\
 \bottomrule
 \end{tabular}
-\caption{Illustrative example (constructed, not a result); scores are for two right (R) and two wrong (W) answers. Router A is calibrated but cannot separate right from wrong, so no threshold produces a useful cascade. Router B separates them perfectly but its numbers are not probabilities, so a good threshold exists but must be found on held-out data and may not transfer. Router C has both properties.}
+\caption{Constructed example with two right (R) and two wrong (W) answers.}
 \label{tab:abc}
 \end{table}
 
-Without discrimination, no threshold can help.
-Without calibration, a good threshold exists but has to be tuned, and the tuned value may not carry over from validation to test data.
-Calibration can often be repaired cheaply: \emph{temperature scaling} fits a single parameter $T$ on held-out data and replaces $p$ by $\sigma(\mathrm{logit}(p)/T)$~\citep{guo2017calibration}.
-Because this transformation is monotone, it changes calibration but cannot change AUROC.
-That asymmetry is what lets us ask which property a router is missing.
+\paragraph{\jev\ and OpenAI Decisions.}
+\jev\ receives a \emph{state} (a query, or a query and an answer) and questions with labeled options, and returns probabilities over the options~\citep{typesafe2026docs}; it is hosted only (we call it through OpenRouter) and cannot be fine-tuned.
+TypeSafe describes it as trained for calibrated decisions, but we found no technical report, so we treat this as a claim to test.
+OpenAI's \texttt{gpt-6-luna} offers the same interface through a Decisions API~\citep{openai2026decisions}, without saying how its probabilities are calibrated.
+The one independent evaluation of \jev\ we found reports mixed calibration results against LLMs~\citep{denney2026jev}.
 
-\subsection{\jev}
-\label{sec:jev-background}
-\jev\ is a hosted model that, instead of generating text, receives a \emph{state} (here, a query or a query with an answer) and a set of questions, and returns a choice with probabilities over the labels supplied for each question~\citep{typesafe2026docs}.
-It is available only as a hosted API (we call it through OpenRouter), so it cannot be fine-tuned.
-TypeSafe describes it as trained for calibrated decisions; we found no technical report describing the training, so we treat ``\jev\ is well calibrated'' as a vendor claim to be tested.
-OpenAI offers a model with the same interface, \texttt{gpt-6-luna} behind a Decisions API that returns typed answers with probabilities~\citep{openai2026decisions}; its documentation does not say how those probabilities are calibrated.
-The one independent evaluation of \jev\ we found, on political-science annotation, reports better calibration than one LLM's token probabilities but not consistently better than another's~\citep{denney2026jev}.
-
-\subsection{Research questions and hypotheses}
+\paragraph{Hypotheses.}
 \label{sec:rqs}
-We fixed these hypotheses in our design document before the full scoring run (a small pilot came first). Section~\ref{sec:setup} defines every quantity they refer to.
-
-\begin{description}
-  \item[H1] \jev\ has lower calibration error than prompted-LLM routers and than OpenAI's decisions model.
-  \item[H2] When it sees only the query, \jev\ does not discriminate better than prompted-LLM routers or OpenAI's decisions model.
-  \item[H3] Across router variants, discrimination (AUROC) predicts routing performance and calibration (ECE) does not.
-  \item[H4] Showing the router the model's answer raises discrimination far more than calibration training does.
-  \item[H5] Temperature scaling recovers most of \jev's calibration advantage for an LLM router.
-\end{description}
-
-These correspond to five research questions: RQ1, is \jev\ better calibrated; RQ2, does it discriminate better; RQ3, which property predicts routing gain; RQ4, does seeing the answer change discrimination; RQ5, does a free fix match \jev.
+Fixed before the full run, they answer five questions: is \jev\ better calibrated (H1: yes, than prompted LLMs and the Decisions model); does it discriminate better (H2: not when it sees only the query); which property predicts routing gain (H3: discrimination, not calibration); does seeing the answer matter (H4: far more than calibration training); and does a free fix match \jev\ (H5: temperature scaling recovers most of its calibration advantage).
 
 \paragraph{An observation about RQ5.}
-H5 was written before we noticed how little room the design leaves for it.
-With one threshold shared by all rungs and swept over every value, any strictly increasing rescaling of the scores, temperature scaling included, leaves the set of reachable routing policies unchanged, so the cost-accuracy curve cannot move; and $\tau=0.5$ is a fixed point of temperature scaling, so even the untuned threshold gives the same decisions.
-Tuning a separate threshold per rung would not change this, since each rung's threshold absorbs a rescaling of that rung's scores.
-Calibration can only matter for routing when the threshold is read off the probabilities instead of tuned, for example accepting whenever $p\ge0.5$.
-We therefore report the effect of temperature scaling on the curve as a consequence of the design, not a finding, and use the fixed threshold $\tau=0.5$ as the empirical test of whether calibration matters (Section~\ref{sec:rq5}).
+With one threshold shared by all rungs and swept over every value, any increasing rescaling of the scores, temperature scaling included, leaves the set of reachable routing policies, and so the curve, unchanged; $\tau=0.5$ is a fixed point of temperature scaling, so the untuned threshold is unaffected too.
+Per-rung thresholds tuned on data would not change this, since each absorbs a rescaling of its rung's scores.
+Calibration can matter only when the threshold is read off the probabilities, so we treat the curve's insensitivity as a consequence of the design and use the fixed threshold $\tau=0.5$ as the empirical test (Section~\ref{sec:rq5}).

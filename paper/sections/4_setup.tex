@@ -1,62 +1,41 @@
 \section{Setup}
 \label{sec:setup}
 
-\subsection{Data, difficulty and splits}
+\paragraph{Data and difficulty.}
 \label{sec:data}
-We use the released LLMRouterBench bundle~\citep{li2026llmrouterbench}, which records each model's answer, dollar cost and correctness for every benchmark query, so no model inference is run and routing is evaluated by simulation.
-We use thirteen models and seven datasets (AIME, LiveMathBench, LiveCodeBench, GPQA, HLE, MMLU-Pro and SimpleQA); the model list, the datasets we drop and why, and a label leak we found and removed in SimpleQA are in Appendix~\ref{sec:setupdetails}.
-Every correctness score is $0$ or $1$.
+We use the LLMRouterBench bundle~\citep{li2026llmrouterbench}, which records each model's answer, cost and binary correctness on every query, so routing is simulated without running any model.
+We use thirteen models and seven datasets (AIME, LiveMathBench, LiveCodeBench, GPQA, HLE, MMLU-Pro, SimpleQA); model list, dropped datasets and a SimpleQA label leak we removed are in Appendix~\ref{sec:setupdetails}.
+With $n_q$ the number of models answering $q$ correctly, a query is \emph{unsolvable} if $n_q=0$ (excluded), \emph{hard} if $n_q\in\{1,2\}$ and \emph{regular} otherwise ($\natHardPct\%$ of solvable queries are hard).
+We sample $\nSampleHard$ hard and $\nSampleRegular$ regular queries across datasets (HLE and SimpleQA supply most hard ones), report ``all queries'' metrics both raw and reweighted to the natural ratio, and split $50/20/30$ into train, validation and test, stratified by dataset and difficulty.
+Train fits the trained router and the dataset-ID control and picks the ladder; validation picks prompt phrasings, temperatures and thresholds.
+Because hard is defined over all thirteen models, many hard queries are solved only off the ladder, so we also report \emph{hard, solvable on L3}: hard test queries that some L3 rung answers correctly (\nTestHardSolv{} of \nTestHard{}).
 
-Let $n_q$ be the number of the thirteen models that answer $q$ correctly.
-A query is \emph{unsolvable} if $n_q=0$ (excluded: \nUnsolvable{} of \nSeen{}), \emph{hard} if $n_q\in\{1,2\}$ and \emph{regular} if $n_q\ge3$; the natural ratio is $\natHardPct\%$ hard.
-Random sampling would leave too few hard test queries, so we sample $\nSampleHard$ hard and $\nSampleRegular$ regular queries (seed~$\seed$), spread across datasets as evenly as availability allows (Appendix Table~\ref{tab:sample}); HLE and SimpleQA supply most hard queries.
-Every ``all queries'' metric is reported both on the raw sample and reweighted to the natural ratio.
-We split $50/20/30$ into train, validation and test ($\nTrain/\nVal/\nTest$), stratified by dataset and difficulty.
-Train fits the trained router and the dataset-ID control and chooses the ladder; validation chooses prompt phrasings, temperatures and thresholds; test gives the final numbers.
-
-Because hard is defined over all thirteen models, many hard queries are solved only by models off a given ladder.
-We therefore also report \emph{hard, solvable on L3}: the hard test queries that at least one rung of L3 answers correctly (\nTestHardSolv{} of \nTestHard{}, or \pctHardSolv\%).
-On this subset a perfect router always finds a correct answer, so a router at chance there cannot be blamed on the ladder.
-
-\subsection{Ladders and cost rules}
+\paragraph{Ladders and cost rules.}
 \label{sec:ladders}
-The headline ladder, \textbf{L3}, is chosen on train by a fixed rule: the strong rung is Best Single (highest train accuracy), the cheap rung is the cheapest model with at least $40\%$ of Best Single's accuracy, and the mid rung is the model whose cost is closest to the geometric mean of the two.
-This gives \lcheap, \lmid\ and \lstrong\ (Appendix Table~\ref{tab:ladder}); the strong rung costs about $\lcostRatio\times$ the cheap one.
-As a robustness check, \textbf{L13} uses all thirteen models ordered by train cost.
-One threshold $\tau$ is shared by all rungs.
-
-Let $K$ be the ladder length, $c_{qk}$ the cost of rung $k$ on $q$, $r_{qk}$ the router's cost of scoring it, and $a(q,\tau)=\min\{k<K: p_{qk}\ge\tau\}$, or $K$ if none qualifies (the last rung is never scored).
-In \textbf{query-only} mode (routing) the router sees the query and the candidate model's name, the decision is made before anything runs, and only the accepted model is paid for.
-In \textbf{query+answer} mode (cascading) the router sees model $k$'s answer, so every model up to the accepted one must be run and paid for:
+The headline ladder \textbf{L3}, chosen on train by a fixed rule, is \lcheap, \lmid\ and \lstrong\ (Best Single); the strong rung costs about $\lcostRatio\times$ the cheap one.
+\textbf{L13} uses all thirteen models ordered by cost.
+One threshold is shared by all rungs.
+In \textbf{query-only} mode (routing) the router sees the query and the candidate model's name, and only the accepted model is paid for; in \textbf{query+answer} mode (cascading) it sees model $k$'s answer, so every model up to the accepted one is run and paid for.
+With $c_{qk}$ the cost of rung $k$, $r_{qk}$ the router's cost of scoring it, and $a$ the accepted rung (the last rung is never scored),
 \begin{equation}
-\mathrm{cost}_{\text{QO}}=c_{q,a}+\sum_{k\le\min(a,K-1)} r_{qk},\qquad
-\mathrm{cost}_{\text{QA}}=\sum_{k\le a} c_{qk}+\sum_{k\le\min(a,K-1)} r_{qk}.
+\mathrm{cost}_{\text{QO}}=c_{q,a}+\textstyle\sum_{k\le\min(a,K-1)} r_{qk},\qquad
+\mathrm{cost}_{\text{QA}}=\textstyle\sum_{k\le a} c_{qk}+\sum_{k\le\min(a,K-1)} r_{qk}.
 \end{equation}
-Routers never see the ground truth, the correctness score, $n_q$, the difficulty tag or any other model's correctness; the prompt builders assert this.
+Routers never see the ground truth, $n_q$, the difficulty tag or other models' correctness.
 
-\subsection{Routers and controls}
+\paragraph{Routers and controls.}
 \label{sec:routers}
-Each router outputs $p_{qk}$ for every query-rung pair.
-\textbf{\jev} (R1) is asked one yes/no question per ladder model (query-only) or per query-answer pair, through OpenRouter's Decisions API at a pinned version.
-\textbf{Luna Decisions} (R7) is OpenAI's decisions model \texttt{gpt-6-luna}, asked the same questions in the same form, so the two differ only in the model.
-\textbf{Luna chat} (R2) is the same \texttt{gpt-6-luna} used as an ordinary chat model with low reasoning effort, asked for the probability that the answer (or the named model) is correct; it runs on L3 only and, because it is noisy from draw to draw, its validation and test scores are the mean of three independent draws, with the router cost of all three calls.
-\textbf{Trained} (R4) fits one logistic regression per ladder model on embeddings of the query (or query and answer), on train.
-Three phrasings were piloted per router and the one with the lowest validation Brier score is used.
+\textbf{\jev} is asked one yes/no question per ladder model (query-only) or per query-answer pair, through OpenRouter at a pinned version.
+\textbf{Luna Decisions} is OpenAI's \texttt{gpt-6-luna} asked the same questions through its Decisions API, so the two differ only in the model.
+\textbf{Luna chat} is the same model as a chat model with low reasoning effort, asked for the probability that the answer (or the named model) is right; it is noisy, so its validation and test scores average three draws (L3 only).
+\textbf{Trained} fits one logistic regression per ladder model on embeddings of the query (or query and answer).
+The controls are \textbf{flat} (each model's train accuracy for every query), \textbf{dataset ID} (one logistic regression per model on a one-hot dataset name, nothing else) and \textbf{temperature scaling} of \jev\ and both Luna routers, fitted on validation.
+Prompt phrasings were piloted and chosen by validation Brier score.
 
-Three controls test what each signal adds.
-\textbf{Flat} (R5) gives every query model $k$'s train accuracy; its within-rung AUROC must be $0.5$.
-\textbf{Dataset ID} fits one logistic regression per ladder model on a one-hot encoding of the dataset name and nothing else; it sees neither query text nor answer, so it measures how much of a trained router's skill is knowing which benchmark a query comes from.
-\textbf{Temperature scaling} (R6) rescales \jev, Luna Decisions and Luna chat with one temperature each, fitted on validation by negative log-likelihood.
-
-\subsection{Metrics}
+\paragraph{Metrics.}
 \label{sec:metrics}
-Metrics are computed on test with $95\%$ bootstrap intervals ($1{,}000$ resamples of test queries, fixed seed, shared across routers so differences are paired).
-\emph{Calibration}: ECE with $15$ equal-width bins and the Brier score, over all query-rung pairs.
-\emph{Discrimination}: AUROC.
-Pooled over rungs, AUROC rewards a score that merely separates strong models from weak ones, so we report AUROC \emph{within each rung}, averaged over rungs.
-Because datasets differ sharply in difficulty, a score can also look discriminative by recognizing the benchmark, so we also report AUROC \emph{within each (dataset, rung) cell}, averaged with cell size as weight; the dataset-ID control scores exactly $0.5$ there.
-\emph{Routing}: sweeping $\tau$ traces accuracy against mean cost; with cost normalized to $[0,1]$ (cheapest rung to Best Single, or to the full ladder in query+answer mode), the \emph{routing AUC} is the area under the best accuracy reachable at each cost.
-References are Best Single, a random router, and the oracle frontier, the upper bound for a router that knows correctness.
-\emph{Gain over Best Single} is the best accuracy reached at or below Best Single's cost minus Best Single's accuracy.
-Finally, a \emph{fixed threshold} $\tau=0.5$ tests whether a router's probabilities can be used as probabilities without tuning.
-Details of each metric are in Appendix~\ref{sec:setupdetails}.
+Intervals come from $1{,}000$ bootstrap resamples of test queries, shared across routers.
+Calibration is ECE ($15$ bins) and Brier score.
+Pooled AUROC rewards a score that merely separates strong models from weak ones, so we report AUROC \emph{within each rung}; and because datasets differ sharply in difficulty, also AUROC \emph{within each (dataset, rung) cell}, weighted by size, on which the dataset-ID control scores exactly $0.5$.
+The \emph{routing AUC} is the area under the best accuracy reachable at each normalized cost (cheapest rung $=0$, Best Single or the full ladder $=1$), compared with a random router and the oracle frontier.
+\emph{Gain over Best Single} is the best accuracy at or below Best Single's cost minus its accuracy, and a fixed threshold $\tau=0.5$ tests whether probabilities work without tuning.

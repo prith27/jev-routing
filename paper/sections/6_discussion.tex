@@ -1,29 +1,18 @@
 \section{Discussion}
 \label{sec:discussion}
-The measured facts are in Section~\ref{sec:results}; the readings below are ours, and each names the fact it rests on.
 
 \paragraph{On hard queries the missing ingredient is information, not calibration.}
-General-purpose routers read a query, or a query and an answer, with no training on whether such queries get solved.
-On regular queries that is enough to rank answers well above chance, even within a single benchmark.
-On hard queries it is not: within a rung they are at chance in query-only mode, and the one exception, Luna chat with the answer, falls to chance once measured within a dataset; this holds on the hard queries the ladder can solve as well, so the result is not explained by a ladder with nothing to route between (Section~\ref{sec:hard}).
-Better calibration cannot supply a ranking that is not there, which is why a model trained for calibration does not change the picture.
+General routers read a query, or a query and an answer, with no training on whether such queries get solved.
+On regular queries that is enough to rank answers above chance, even within a benchmark.
+On hard queries it is not: within a rung they are at chance in query-only mode, the one exception (Luna chat with the answer) falls to chance within a dataset, and this holds on hard queries the ladder can solve.
+Better calibration cannot supply a ranking that is not there.
 
-\paragraph{What ``labeled signal'' buys is mostly the benchmark.}
-The trained router is the only one that discriminates on hard queries, but a classifier that knows only the dataset name does as well on within-rung AUROC.
-Hard queries from different benchmarks fail in different ways (in our sample a hard LiveCodeBench query is usually solved by some rung of L3, a hard SimpleQA query much less often), and a router trained on in-domain labels learns that first.
-What it adds beyond the benchmark is small and uncertain: within-dataset AUROC near $0.6$ on hard queries with an interval that reaches $0.5$, and a routing curve above the dataset-ID control's, whose seven distinct scores cannot separate queries within a benchmark.
-For practice this means the baseline to beat before adopting a general confidence model is cheap: a per-benchmark (or per-task-type) acceptance rate learned from a few hundred labeled queries.
+\paragraph{What labeled signal buys is mostly the benchmark.}
+A classifier that knows only the dataset name discriminates on hard queries as well as the trained router, because hard queries from different benchmarks have very different chances of being solved.
+What the trained router adds beyond that is small and uncertain.
+For practice, the baseline to beat before adopting a general confidence model is cheap: a per-benchmark or per-task acceptance rate learned from a few hundred labeled queries.
 
-\paragraph{Calibration is fixable, and with a global threshold it cannot matter.}
-One fitted temperature removes much of every router's calibration error and, as Section~\ref{sec:rqs} explains, cannot change the routing curve.
-The only setting where calibration can matter is a threshold read off the probabilities.
-There it does: at $\tau=0.5$ the badly calibrated Luna chat router lands far from where a calibrated router would (Section~\ref{sec:rq5}).
-So calibration is a convenience that saves tuning a threshold, not the reason cascades fail here.
-
-\paragraph{\jev's advantage is discrimination, not calibration.}
-Against OpenAI's decisions model behind the same interface, \jev\ is not better calibrated but discriminates better overall.
-We cannot say why: the two models differ in many ways besides calibration training, and OpenAI does not describe how its probabilities are produced.
-The same OpenAI model used as a chat model with reasoning discriminates slightly better than \jev, so the interface and the computation spent per query matter at least as much as how the probabilities were trained.
-
-\paragraph{Implications for router evaluation.}
-Report discrimination within a rung and within a dataset, not only pooled AUROC, which can be dominated by differences between models and between benchmarks; report results on hard queries the ladder can solve; include a dataset-only control; and include the router's own cost.
+\paragraph{Calibration is a convenience.}
+It can be repaired with one parameter and, with a global threshold, cannot change routing; it matters only for a threshold read off the probabilities, where the overconfident Luna chat router does worst.
+\jev's advantage over its same-interface control is discrimination, not calibration, and the same OpenAI model discriminates better as a chat model than behind its Decisions API, so interface and computation per query matter at least as much as calibration training.
+Router evaluations should report discrimination within a rung and within a dataset, results on ladder-solvable hard queries, a dataset-only control, and the router's own cost.

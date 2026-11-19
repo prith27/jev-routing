@@ -6,8 +6,12 @@ We drop SWE-Bench (patch outputs are too long to judge and the task is not answe
 For each dataset we use the split in which all thirteen models have records; no query was missing a record (\nDropped\ dropped), leaving \nSeen{} queries.
 In SimpleQA the bundle's parsed-prediction field holds the grader's verdict (correct, incorrect or not attempted) rather than the model's answer, so we withhold it and show routers only the response text; an automated audit checks that no other dataset's prediction field determines correctness.
 
+\paragraph{Sample and splits.}
+Of \nSeen{} queries, \nUnsolvable{} are unsolvable and excluded; of the rest, \nPoolHard{} are hard and \nPoolRegular{} regular. The sample (seed \seed) is split into $\nTrain/\nVal/\nTest$ train, validation and test queries. The Luna chat router's averaged scores carry the router cost of all three calls.
+
 \paragraph{Ladder rule.}
-The cheap rung's accuracy floor is $40\%$ of Best Single's train accuracy ($\accFloorPct\%$ here); the mid rung is the model, among those strictly between the cheap and strong costs, whose mean cost is closest to their geometric mean ($\$\geoMeanCost$ per query).
+The strong rung is Best Single (highest train accuracy); the cheap rung is the cheapest model with at least $40\%$ of Best Single's accuracy; the mid rung is the model whose cost is closest to the geometric mean of the two.
+Here the accuracy floor is $\accFloorPct\%$, and the mid rung is chosen among models strictly between the cheap and strong costs (geometric mean $\$\geoMeanCost$ per query).
 
 \paragraph{Identifiers and prices.}
 \jev\ is the pinned model \texttt{typesafe/jev-1.13} (the API reported build \texttt{typesafe/jev-1.13-20260917}); both Luna routers use \texttt{gpt-6-luna} (chat completions and the Decisions API); embeddings are \texttt{text-embedding-3-small}.

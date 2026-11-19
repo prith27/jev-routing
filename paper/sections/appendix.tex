@@ -31,12 +31,20 @@ Identical requests were repeated three times on $50$ queries. \jev\ varies a lit
 \label{tab:noise}
 \end{table}
 
+\subsection{Overall cost-accuracy curves}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fig2_cost_accuracy_L3.pdf}
+\caption{Cost--accuracy curves, L3, test, router cost included. Every router sits close to the random router's curve, far below the oracle frontier.}
+\label{fig:curves}
+\end{figure}
+
 \subsection{Main results with intervals}
 \begin{table}[H]
 \centering
 \scriptsize
 \resizebox{\textwidth}{!}{\input{tables/appendix_maince}}
-\caption{Table~\ref{tab:main} with $95\%$ bootstrap intervals (1,000 resamples of test queries). Generated from \texttt{results/tables/main\_L3.csv}.}
+\caption{Main results, L3, test, all queries (raw), with $95\%$ bootstrap intervals; ``+T'' is the router after temperature scaling fitted on validation (1,000 resamples of test queries). Generated from \texttt{results/tables/main\_L3.csv}.}
 \label{tab:maince}
 \end{table}
 

@@ -1,100 +1,61 @@
 \section{Results}
 \label{sec:results}
-
-All numbers are on the held-out test split (\nTest{} queries: \nTestHard{} hard, \nTestReg{} regular), for the L3 ladder unless stated, with $95\%$ bootstrap intervals over test queries in brackets.
-Every number is generated from \texttt{results/tables/}.
-We report results as they came out; several do not match the hypotheses of Section~\ref{sec:rqs}.
+All numbers are on the test split (\nTest{} queries: \nTestHard{} hard, \nTestReg{} regular), L3 unless stated, with $95\%$ bootstrap intervals in brackets; every number is generated from \texttt{results/tables/}.
+Several results do not match the hypotheses of Section~\ref{sec:rqs}.
 
 \subsection{On hard queries, general-purpose confidence is at chance}
 \label{sec:hard}
-Table~\ref{tab:hardreg} and Figure~\ref{fig:qoqa} give the main result.
-In query-only mode the within-rung AUROC on hard queries is \mWrJevQoHard{} for \jev, \mWrDecQoHard{} for the Decisions model and \mWrLunaQoHard{} for Luna chat: none distinguishable from chance.
-On regular queries the same routers reach \mWrJevQoReg{}, \mWrDecQoReg{} and \mWrLunaQoReg{}, so the signal they have disappears exactly where routing should matter most.
-Seeing the answer helps on regular queries (Luna chat \mWrLunaQaReg{}, \jev\ \mWrJevQaReg{}) but much less on hard ones (\jev\ \mWrJevQaHard{}, Luna chat \mWrLunaQaHard{}, Decisions \mWrDecQaHard{}).
+In query-only mode the within-rung AUROC on hard queries is \mWrJevQoHard{} for \jev, \mWrDecQoHard{} for the Decisions model and \mWrLunaQoHard{} for Luna chat, none distinguishable from chance (Table~\ref{tab:hardreg}, Figure~\ref{fig:qoqa}).
+On regular queries the same routers reach \mWrJevQoReg{}, \mWrDecQoReg{} and \mWrLunaQoReg{}.
+Seeing the answer helps on regular queries (Luna chat \mWrLunaQaReg{}) much more than on hard ones (\jev\ \mWrJevQaHard{}, Luna chat \mWrLunaQaHard{}).
 
 \paragraph{It is not the ladder.}
-On hard test queries the cheap and mid rungs of L3 are right only \rungAccHardOne{}\% and \rungAccHardTwo{}\% of the time, and many hard queries are solved only by models off the ladder, so one might object that there is nothing to route between.
-The \emph{hard, solvable on L3} subset answers this: on these \nTestHardSolv{} queries some rung is always right (the cheap and mid rungs \rungAccSolvOne{}\% and \rungAccSolvTwo{}\% of the time, the strong rung \rungAccSolvThree{}\%), the oracle reaches accuracy \rOrcAccSolvQo{} against \rBsAccSolvQo{} for Best Single, and its routing AUC is \rOrcAucSolvQo{} against \rRndAucSolvQo{} for a random router.
-The general routers stay at chance there in query-only mode (within-rung AUROC \mWrJevQoSolv{} for \jev, \mWrDecQoSolv{} for Decisions, \mWrLunaQoSolv{} for Luna chat), and their routing AUCs (\mRaucJevQoSolvV{}, \mRaucDecQoSolvV{}, \mRaucLunaQoSolvV{}) are at or below the random router's.
-The dataset-ID control is also below it (\mRaucDsetQoSolvV{}).
-The trained router is the one router whose routing AUC is above the random router's there (\mRaucTrnQoSolv{}), though its interval just reaches the random value.
+On hard test queries the cheap and mid rungs of L3 are right only \rungAccHardOne{}\% and \rungAccHardTwo{}\% of the time, so one might object that there is nothing to route between.
+On the \nTestHardSolv{} hard queries solvable on L3, some rung is always right, the oracle reaches accuracy \rOrcAccSolvQo{} against \rBsAccSolvQo{} for Best Single, and its routing AUC is \rOrcAucSolvQo{} against \rRndAucSolvQo{} for a random router.
+The general routers stay at chance there in query-only mode (within-rung AUROC \mWrJevQoSolv{}, \mWrDecQoSolv{}, \mWrLunaQoSolv{}), and their routing AUCs (\mRaucJevQoSolvV{}, \mRaucDecQoSolvV{}, \mRaucLunaQoSolvV{}), like the dataset-ID control's (\mRaucDsetQoSolvV{}), are below the random router's.
+The trained router is the one router above it (\mRaucTrnQoSolv{}), though its interval just reaches the random value.
 
 \paragraph{Labeled data helps, and most of the help is the dataset.}
-The trained router is the only one above chance on hard queries in both modes (within-rung AUROC \mWrTrnQoHard{} query-only).
-But the dataset-ID control, which knows nothing except which benchmark the query came from, does as well (\mWrDsetQoHard{}; trained minus dataset ID \gTrnDsetWrQoHard{}).
+The trained router is the only one above chance on hard queries in both modes (within-rung AUROC \mWrTrnQoHard{} query-only), but the dataset-ID control, which knows only the benchmark, does as well (\mWrDsetQoHard{}; difference \gTrnDsetWrQoHard{}).
 Hard queries from different benchmarks have very different chances of being solved, and a router trained on in-domain labels learns that first.
-Measured within each dataset, so that this component is removed, every general router is at or below chance on hard queries in both modes (query-only: \jev\ \mWdJevQoHard{}, Decisions \mWdDecQoHard{}, Luna chat \mWdLunaQoHard{}; with the answer: \mWdJevQaHard{}, \mWdDecQaHard{}, \mWdLunaQaHard{}).
-The trained router's within-dataset AUROC is \mWdTrnQoHard{}: a point estimate near $0.6$ whose interval reaches $0.5$, so its edge beyond knowing the dataset is small and uncertain.
-Its routing curve is nonetheless above the dataset-ID control's on hard queries (routing AUC difference \gTrnDsetRaucQoHard{}), partly because seven distinct scores give the control a coarse curve that cannot separate queries within a benchmark.
-On regular queries the picture reverses: general routers keep most of their discrimination within a dataset (Luna chat with the answer \mWdLunaQaReg{}, \jev\ \mWdJevQaReg{}), while the trained router has almost none beyond the dataset (\mWdTrnQoReg{} query-only).
-Over all queries the dataset-ID control has the highest within-rung AUROC of any router (\mWrDsetQo{}, against \mWrJevQo{} for \jev\ and \mWrLunaQo{} for Luna chat), a warning that pooled and within-rung AUROC can both reward recognizing the benchmark.
+Within each dataset, every general router is at or below chance on hard queries in both modes (query-only: \mWdJevQoHard{}, \mWdDecQoHard{}, \mWdLunaQoHard{}; with the answer: \mWdJevQaHard{}, \mWdDecQaHard{}, \mWdLunaQaHard{}).
+The trained router's within-dataset AUROC is \mWdTrnQoHard{}, so its edge beyond knowing the dataset is small and uncertain, though its routing curve is above the control's (routing AUC difference \gTrnDsetRaucQoHard{}), partly because seven distinct scores give the control a coarse curve.
+On regular queries the picture reverses: general routers keep their discrimination within a dataset (Luna chat with the answer \mWdLunaQaReg{}, \jev\ \mWdJevQaReg{}), while the trained router has almost none beyond it (\mWdTrnQoReg{}).
+Over all queries the dataset-ID control has the highest within-rung AUROC of any router (\mWrDsetQo{}), a warning that within-rung AUROC alone can reward recognizing the benchmark.
 
 \begin{table}[t]
 \centering
 \small
 \resizebox{\textwidth}{!}{\input{tables/results_hardreg}}
-\caption{Hard, hard-and-solvable-on-L3, and regular queries, L3, test: AUROC within a rung (mean over rungs), AUROC within a (dataset, rung) cell, and routing AUC. The dataset-ID control is $0.5$ within a dataset by construction. Intervals are in Appendix Table~\ref{tab:hardregci}. Generated from \texttt{results/tables/main\_L3.csv}.}
+\caption{L3, test: AUROC within a rung (mean over rungs), AUROC within a (dataset, rung) cell, and routing AUC, on hard, hard-and-solvable-on-L3 and regular queries. The dataset-ID control is $0.5$ within a dataset by construction. Intervals: Appendix Table~\ref{tab:hardregci}.}
 \label{tab:hardreg}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../results/figures/fig4_qo_vs_qa_auroc.pdf}
-\caption{Within-rung AUROC without and with the model's answer, on hard and regular queries (L3, test, $95\%$ intervals). On hard queries the general routers are near $0.5$; the trained router and the dataset-ID control (identical in both modes) are above it.}
+\includegraphics[width=0.92\textwidth]{../results/figures/fig4_qo_vs_qa_auroc.pdf}
+\caption{Within-rung AUROC without and with the model's answer (L3, test, $95\%$ intervals). On hard queries the general routers are near $0.5$; the trained router and the dataset-ID control are above it.}
 \label{fig:qoqa}
 \end{figure}
 
 \subsection{Overall cost and accuracy}
-Over all queries no router, including \jev, beats Best Single on the cost-accuracy curve or rises clearly above a random router (Figure~\ref{fig:curves}, Table~\ref{tab:main}).
-Query-only routing AUCs lie between \mRaucLunaQoV{} and \mRaucTrnQoV{}, against \rRndAucAllQo{} for the random router and \rOrcAucAllQo{} for the oracle frontier, and the best accuracy any router reaches at or below Best Single's cost exceeds Best Single's \rBsAccAllQo{} by at most \mGainTrnQoV{}.
-In query+answer mode every router is \emph{worse} than Best Single at Best Single's cost (\jev: \mGainJevQa{}), because a cascade pays for the cheap models it runs first.
-The flat control behaves as it must (within-rung AUROC \mWrFlatQoV{}, routing AUC \mRaucFlatQoV{}, below the random router), and the router's own cost changes no routing AUC by more than $0.003$ (Appendix Table~\ref{tab:costonoff}).
-Reweighting to the natural ratio of hard and regular queries, and the thirteen-model ladder, give the same picture (Appendix~\ref{sec:l13}).
+Over all queries no router beats Best Single on the cost-accuracy curve or rises clearly above a random router (Appendix Figure~\ref{fig:curves} and Table~\ref{tab:maince}).
+Query-only routing AUCs lie between \mRaucLunaQoV{} and \mRaucTrnQoV{}, against \rRndAucAllQo{} for random and \rOrcAucAllQo{} for the oracle, and no router gains more than \mGainTrnQoV{} accuracy over Best Single at or below its cost.
+In query+answer mode every router is worse than Best Single at its cost (\jev: \mGainJevQa{}), because a cascade pays for the models it runs first.
+The flat control behaves as it must (within-rung AUROC \mWrFlatQoV{}), router cost changes no routing AUC by more than $0.003$, and reweighting and the thirteen-model ladder give the same picture (Appendix~\ref{sec:l13}).
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{../results/figures/fig2_cost_accuracy_L3.pdf}
-\caption{Cost--accuracy curves, L3, test, router cost included. Every router sits close to the random router's curve, far below the oracle frontier.}
-\label{fig:curves}
-\end{figure}
-
-\begin{table}[t]
-\centering
-\small
-\resizebox{\textwidth}{!}{\input{tables/results_main}}
-\caption{Main results, L3, test, all queries (raw), point estimates; intervals are in Appendix Table~\ref{tab:maince}. ``+T'' is the router after temperature scaling fitted on validation. Generated from \texttt{results/tables/main\_L3.csv}.}
-\label{tab:main}
-\end{table}
-
-\subsection{Calibration and discrimination (RQ1--RQ3)}
-\textbf{RQ1.} In query-only mode \jev\ is much better calibrated than Luna chat (ECE \mEceJevQo{} against \mEceLunaQo{}), but not better than the same-interface Decisions model (\mEceDecQo{}; difference \dJevDecEceQo{}).
-With the answer shown all three are poorly calibrated and indistinguishable (\mEceJevQa{}, \mEceDecQa{}, \mEceLunaQa{}).
-The trained router and the dataset-ID control, both fit on labels, are far better calibrated (\mEceTrnQo{} and \mEceDsetQo{} query-only).
-\textbf{RQ2.} Over all queries \jev\ discriminates better than the Decisions model (within-rung AUROC difference \dJevDecWrQo{} query-only, \dJevDecWrQa{} with the answer), and slightly worse than Luna chat (\dJevLunaWrQo{}).
-The same OpenAI model discriminates very differently through the two interfaces: Luna chat with reasoning \mWrLunaQo{}, the Decisions API \mWrDecQo{}.
-\textbf{RQ3.} Across router variants, discrimination tracks routing quality and calibration does not in the pooled analysis (Appendix Figure~\ref{fig:money}; Spearman $\rho$ of routing AUC with AUROC \cRawPRa{}, with ECE \cRawPRe{}), but the association weakens once each (mode, ladder) group is centered, and with \cRawN{} non-independent points it is suggestive only (Appendix~\ref{sec:corr}).
-
-
-\subsection{Seeing the answer (RQ4)}
-Showing the router the model's answer raises within-rung AUROC by \sJevWr{} for \jev, \sDecWr{} for the Decisions model and \sLunaWr{} for Luna chat, almost all of it on regular queries (Figure~\ref{fig:qoqa}).
-The gain in routing AUC is smaller (\sJevRauc{} for \jev), and seeing the answer makes \jev\ and the Decisions model worse calibrated (\sJevEce{} and \sDecEce{} in ECE).
-H4, that the answer would matter far more than calibration training, is not supported in the form stated.
+\subsection{Calibration and discrimination (RQ1--RQ4)}
+\textbf{RQ1.} Query-only, \jev\ is much better calibrated than Luna chat (ECE \mEceJevQo{} against \mEceLunaQo{}) but not than the same-interface Decisions model (difference \dJevDecEceQo{}); with the answer all three are poorly calibrated (\mEceJevQa{}, \mEceDecQa{}, \mEceLunaQa{}), and the label-fitted trained router and dataset-ID control are far better (\mEceTrnQoV{}, \mEceDsetQoV{}).
+\textbf{RQ2.} Over all queries \jev\ discriminates better than the Decisions model (within-rung difference \dJevDecWrQo{}) and slightly worse than Luna chat (\dJevLunaWrQo{}); the same OpenAI model scores \mWrLunaQoV{} as a chat model and \mWrDecQoV{} behind the Decisions API.
+\textbf{RQ3.} Discrimination tracks routing quality across router variants more than calibration does, but with \cRawN{} non-independent points the evidence is suggestive only (Appendix~\ref{sec:corr}).
+\textbf{RQ4.} Seeing the answer raises within-rung AUROC by \sJevWr{} for \jev\ and \sLunaWr{} for Luna chat, mostly on regular queries, and makes \jev\ and the Decisions model worse calibrated.
 
 \subsection{Calibration and the threshold (RQ5)}
 \label{sec:rq5}
-One fitted temperature cuts every router's calibration error (Appendix Table~\ref{tab:temp}): Luna chat query-only from \mEceLunaQo{} to \mEceLunaTQo{}, the Decisions model with the answer from \mEceDecQa{} to \mEceDecTQa{}.
-As explained in Section~\ref{sec:rqs}, this cannot change the routing curve or the decisions at $\tau=0.5$, and it does not.
-For Luna chat it closes \hFracLunaQo{} of the query-only ECE gap to \jev; for the Decisions model there is no gap to close.
+One fitted temperature cuts every router's calibration error (Luna chat query-only from \mEceLunaQoV{} to \mEceLunaTQoV{}; Appendix Table~\ref{tab:temp}) and, as Section~\ref{sec:rqs} explains, leaves every routing decision unchanged.
+The empirical test is the fixed threshold $\tau=0.5$, where the probabilities are used as probabilities.
+There the most overconfident router does worst: Luna chat accepts the cheap rung far too often, reaching query-only accuracy \mFixAccLunaQoV{} against \rBsAccAllQo{} for Best Single (\jev\ \mFixAccJevQoV{}, Decisions \mFixAccDecQoV{}).
+The well-calibrated trained router lands closest to Best Single (\mFixAccTrnQoV{}), but the equally well-calibrated dataset-ID control does not (\mFixAccDsetQoV{}), so at a fixed threshold calibration is necessary but not sufficient; a threshold tuned on validation removes these differences (Appendix~\ref{sec:transfer}).
 
-The empirical test of whether calibration matters is the fixed threshold $\tau=0.5$, where the probabilities are used as probabilities.
-There the routers land at very different points, and the most overconfident one does worst: Luna chat accepts the cheap rung far too often, reaching query-only test accuracy \mFixAccLunaQoV{} against \rBsAccAllQo{} for Best Single.
-\jev\ reaches \mFixAccJevQoV{} and the Decisions model \mFixAccDecQoV{}.
-The well-calibrated trained router lands closest to Best Single (\mFixAccTrnQoV{}), but the equally well-calibrated dataset-ID control does not (\mFixAccDsetQoV{}), so at a fixed threshold calibration is necessary but not sufficient.
-A threshold tuned on validation removes these differences (Appendix~\ref{sec:transfer}), so calibration matters only when nobody tunes the threshold.
-
-\paragraph{Hypothesis summary.}
-\textbf{H1} mixed: \jev\ is better calibrated than the chat LLM query-only, not than the Decisions control or the trained router.
-\textbf{H2} not supported: \jev\ discriminates better than the Decisions control overall, though not on hard queries.
-\textbf{H3} supported in the pooled analysis, weaker within groups.
-\textbf{H4} not supported as stated.
-\textbf{H5} holds for the chat LLM, is undefined for the Decisions model, and by the observation in Section~\ref{sec:rqs} has no bearing on the routing curve.
+\paragraph{Hypotheses.}
+H1 mixed (better than the chat LLM, not than the Decisions control); H2 not supported (\jev\ discriminates better overall, though not on hard queries); H3 suggestive; H4 not supported; H5 holds for the chat LLM but, by the observation in Section~\ref{sec:rqs}, has no bearing on routing.

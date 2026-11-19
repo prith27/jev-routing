@@ -1,15 +1,10 @@
 \section{Limitations}
 \label{sec:limitations}
-\begin{itemize}
-  \item \textbf{Simulation.} Routing is simulated from recorded model outputs with recorded costs, not deployed.
-  \item \textbf{Difficulty and sample.} Hard means one or two of thirteen models correct, computed from the outcomes we evaluate, so absolute accuracies are not comparable to published numbers. Hard-query results are dominated by HLE and SimpleQA. The test split has \nTest{} queries (\nTestHard{} hard, \nTestHardSolv{} of them solvable on L3), so intervals are wide.
-  \item \textbf{Repeated draws.} \jev\ and the Decisions model were scored once per request (the Decisions model was deterministic in our pilot and \jev\ nearly so). The noisier Luna chat router uses the mean of three draws on validation and test (Appendix~\ref{sec:noise}).
-  \item \textbf{Prompt phrasing} was chosen on $100$ validation queries by Brier score, which is noisy; all phrasings are in the appendix.
-  \item \textbf{Judge and ladder overlap.} Both Luna routers are OpenAI models judging answers that include two OpenAI models on the ladder; we did not run a non-OpenAI spot check for self-preference.
-  \item \textbf{Vendor claims.} \jev's calibration training is a vendor claim with no technical report we could find. The \jev\ endpoint is labelled alpha.
-  \item \textbf{Thresholds.} We use one global threshold. Per-rung thresholds tuned on data would be equally unaffected by monotone rescaling; we did not study rules that set thresholds from the probabilities and costs directly, which is where calibration would matter most.
-  \item \textbf{Trained and dataset-ID baselines} are trained and tested on the same seven datasets. On a new benchmark the dataset-ID control has nothing to use, and we did not test how the trained router transfers.
-  \item \textbf{Correlations} across router variants rest on \cRawN{} non-independent points (Appendix~\ref{sec:corr}).
-  \item \textbf{L13} was run for \jev\ and the Decisions model only, with $300$ bootstrap resamples.
-  \item \textbf{Data issue found and fixed.} In SimpleQA the bundle's prediction field is the grader's verdict; we withheld it (Section~\ref{sec:data}).
-\end{itemize}
+Routing is simulated from recorded outputs and costs, not deployed.
+Hard is defined from the outcomes we evaluate, hard-query results are dominated by HLE and SimpleQA, and the test split is small (\nTestHard{} hard queries, \nTestHardSolv{} solvable on L3), so intervals are wide.
+\jev\ and Luna Decisions were scored once per request (near-deterministic in our pilot); phrasings were chosen on $100$ validation queries.
+Both Luna routers are OpenAI models judging answers from two OpenAI models, and we did not test for self-preference.
+\jev's calibration training is an unverified vendor claim, and its endpoint is labelled alpha.
+We did not study thresholds set from probabilities and costs, where calibration would matter most.
+The trained router and dataset-ID control are trained and tested on the same seven datasets, so neither is shown to transfer to a new benchmark.
+L13 covers \jev\ and Luna Decisions only, and the cross-router correlations rest on few, non-independent points.
