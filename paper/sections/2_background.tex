@@ -29,7 +29,7 @@ C (good) & $0.95,\,0.90,\,0.20,\,0.30$ & roughly & $1.0$ & works near $\tau=0.5$
 \end{table}
 
 \paragraph{\jev\ and OpenAI Decisions.}
-\jev\ receives a \emph{state} (a query, or a query and an answer) and questions with labeled options, and returns probabilities over the options~\citep{typesafe2026docs}; it is hosted only (we call it through OpenRouter) and cannot be fine-tuned.
+\jev\ receives a \emph{state} (a query, or a query and an answer) and questions, each with a list of options, and returns probabilities over the options~\citep{typesafe2026docs}; it is reached only through an API (we call it through OpenRouter), and no fine-tuning option is offered.
 TypeSafe describes it as trained for calibrated decisions, but we found no technical report, so we treat this as a claim to test.
 OpenAI's \texttt{gpt-6-luna} offers the same interface through a Decisions API~\citep{openai2026decisions}, without saying how its probabilities are calibrated.
 The one independent evaluation of \jev\ we found reports mixed calibration results against LLMs~\citep{denney2026jev}.

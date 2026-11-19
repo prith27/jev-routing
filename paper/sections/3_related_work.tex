@@ -3,7 +3,7 @@
 
 \paragraph{Routing and cascades.}
 FrugalGPT learns cascades of LLMs that cut cost while keeping accuracy~\citep{chen2023frugalgpt}; Hybrid LLM routes each query to a small or large model by predicted difficulty~\citep{ding2024hybridllm}; RouteLLM learns routers from human preference data~\citep{ong2024routellm}.
-RouterBench~\citep{hu2024routerbench} and LLMRouterBench~\citep{li2026llmrouterbench} evaluate routers on recorded outputs of many models, which is what makes our simulator possible; LLMRouterBench reports that several routers do not reliably beat a simple baseline and that the embedding backbone matters little.
+RouterBench~\citep{hu2024routerbench} and LLMRouterBench~\citep{li2026llmrouterbench} evaluate routers on recorded outputs of many models, the kind of record our simulator relies on; LLMRouterBench reports that several routers do not reliably beat a simple baseline and that the embedding backbone matters little.
 These works build or compare routers; we do not propose one, but ask which property of the confidence signal, calibration or discrimination, limits cascades.
 
 \paragraph{Confidence from language models.}
