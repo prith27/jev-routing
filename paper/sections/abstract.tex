@@ -1,9 +1,10 @@
 \begin{abstract}
-Cascade routers send a query to a cheap model first and escalate when a confidence score says the answer is probably wrong, but recent benchmarks find they often fail to beat simple baselines, especially on hard queries.
-``Uncertainty'' bundles two properties: calibration (do scores mean what they say) and discrimination (are right answers scored higher than wrong ones).
-We measure them separately, using \jev, a decision model trained for calibration, as a natural experiment, on \nSample{} queries from seven benchmarks with precomputed answers from thirteen models, under routing and cascading cost rules.
-Compared with OpenAI's decisions model behind the same interface, \jev\ is not better calibrated but discriminates better; temperature scaling cuts every router's calibration error without changing any routing decision; and no router, \jev\ included, beats Best Single or a random router on the cost-accuracy curve.
-On hard queries the routers are close to chance within a rung, except a trained embedding classifier (and the Luna chat model once it sees the answer).
-Seeing the model's answer raises discrimination only modestly.
-Better-calibrated general confidence is not what cascades are missing in this setting.
+Cascade routers send a query to a cheap model first and escalate when a confidence score says its answer is probably wrong.
+Recent benchmarks find they often fail to beat simple baselines, most of all on hard queries.
+We ask which part of ``uncertainty'' is missing: calibration (do scores mean what they say) or discrimination (are right answers scored above wrong ones).
+We compare \jev, a decision model its vendor describes as trained for calibration, with OpenAI's \texttt{gpt-6-luna} behind the same decisions interface and as a chat model stating a probability, a trained embedding classifier, and controls, on \nSample{} queries from seven benchmarks with precomputed answers from thirteen models.
+On the queries where routing matters most, general-purpose confidence is at chance, calibrated or not: on hard queries, including those the ladder can actually solve, no general-purpose router ranks a model's right answers above its wrong ones in query-only mode.
+Only labeled in-domain data helps, and much of that help is knowing the benchmark: a control that sees nothing but the dataset name discriminates as well as the trained classifier, whose remaining within-dataset signal is small and uncertain.
+Calibration is not the bottleneck. \jev\ is no better calibrated than its same-interface control, though it discriminates better; one fitted temperature cuts every router's calibration error; and with one global threshold no rescaling can change a routing decision.
+Overall, no router beats the best single model on the cost-accuracy curve.
 \end{abstract}

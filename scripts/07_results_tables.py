@@ -13,9 +13,9 @@ import numpy as np
 import pandas as pd
 
 TAB, OUT, SC = ROOT / "results" / "tables", ROOT / "paper" / "tables", ROOT / "results" / "scores"
-NAMES = {"jev": "Jev", "openai_decisions": "Luna (Decisions)", "luna_stated": "Luna (chat)", "trained": "Trained", "flat": "Flat"}
+NAMES = {"jev": "Jev", "openai_decisions": "Luna (Decisions)", "luna_stated": "Luna (chat)", "trained": "Trained", "flat": "Flat", "dataset_id": "Dataset ID only"}
 MODES = {"qo": "query-only", "qa": "query+answer"}
-ORDER = ["jev", "openai_decisions", "luna_stated", "trained", "flat"]
+ORDER = ["jev", "openai_decisions", "luna_stated", "trained", "dataset_id", "flat"]
 
 
 def vname(v: str) -> str:
@@ -51,11 +51,12 @@ def write(name: str, body: str) -> None:
     (OUT / name).write_text(body)
 
 
-RN = {"jev": "Jev", "openai_decisions": "Dec", "luna_stated": "Luna", "trained": "Trn", "flat": "Flat"}
+RN = {"jev": "Jev", "openai_decisions": "Dec", "luna_stated": "Luna", "trained": "Trn", "flat": "Flat", "dataset_id": "Dset"}
 MN = {"ece": "Ece", "ece_adaptive": "EceA", "brier": "Brier", "auroc": "Auroc", "auroc_within_rung_mean": "Wr", "curve_auc": "Rauc",
       "gain_over_best_single": "Gain", "gap_to_oracle": "Gap", "cost_savings_at_matched_acc": "Sav", "pareto_distance": "Par",
-      "acc_at_fixed_tau": "FixAcc", "cost_at_fixed_tau": "FixCost", "max_acc": "MaxAcc"}
-GS = {"all_raw": "", "all_reweighted": "Rew", "hard": "Hard", "regular": "Reg"}
+      "acc_at_fixed_tau": "FixAcc", "cost_at_fixed_tau": "FixCost", "max_acc": "MaxAcc", "auroc_within_dataset_rung": "Wd"}
+GS = {"all_raw": "", "all_reweighted": "Rew", "hard": "Hard", "hard_solvable": "Solv", "regular": "Reg"}
+GR = {"all_raw": "All", "hard": "Hard", "hard_solvable": "Solv", "regular": "Reg"}
 
 
 def vcode(v: str) -> str:
@@ -100,7 +101,7 @@ def write_number_macros(main3, refs, pdf, cr) -> None:
             nm = "m" + MN[r.metric] + vcode(r.variant) + r.mode.capitalize() + GS[r.group] + ("Lt" if ladder == "L13" else "")
             mac(nm, fci(r)); mac(nm + "V", fmt(r.value))
     for r in refs.itertuples():
-        sfx = ("All" if r.group == "all_raw" else r.group.capitalize()[:4].replace("Regu", "Reg")) + r.mode.capitalize() + ("Lt" if r.ladder == "L13" else "")
+        sfx = GR[r.group] + r.mode.capitalize() + ("Lt" if r.ladder == "L13" else "")
         for k, nm in (("best_single_acc", "rBsAcc"), ("best_single_cost", "rBsCost"), ("oracle_point_acc", "rOrcAcc"), ("oracle_point_cost", "rOrcCost"),
                       ("oracle_frontier_auc", "rOrcAuc"), ("random_auc", "rRndAuc")):
             mac(nm + sfx, fmt(getattr(r, k), 4 if "cost" in k else 3))
@@ -111,6 +112,11 @@ def write_number_macros(main3, refs, pdf, cr) -> None:
         if mt_ and r.metric in MN:
             a, b, mode, ladder = mt_.groups()
             mac("d" + vcode(a) + vcode(b) + MN[r.metric] + mode.capitalize() + ("Lt" if ladder == "L13" else ""), fci(r))
+            continue
+        mg = re.match(r"^(.+?) - (.+?) \[(qo|qa), L3, (\w+)\]$", r.comparison)
+        if mg and r.metric in MN:
+            a, b, mode, g = mg.groups()
+            mac("g" + vcode(a) + vcode(b) + MN[r.metric] + mode.capitalize() + GS[g], fci(r))
             continue
         mt2 = re.match(r"^(.+?): qa - qo \[L3\]$", r.comparison)
         if mt2 and r.metric in MN:
@@ -154,6 +160,12 @@ def write_number_macros(main3, refs, pdf, cr) -> None:
         acc = o[o.model.isin(lad)].merge(t, on="qid").groupby(["group", "model"]).correct.mean()
         for i, nm in enumerate(("One", "Two", "Three")):
             mac("rungAccHard" + nm, f"{100 * acc[('hard', lad[i])]:.1f}"); mac("rungAccReg" + nm, f"{100 * acc[('regular', lad[i])]:.1f}")
+        # hard test queries that at least one L3 rung answers correctly
+        ht = o[o.model.isin(lad)].merge(t[t.group == "hard"], on="qid").pivot(index="qid", columns="model", values="correct")[lad]
+        solv = ht[ht.max(axis=1) > 0]
+        mac("nTestHardSolv", str(len(solv))); mac("pctHardSolv", f"{100 * len(solv) / len(ht):.0f}")
+        for i, nm in enumerate(("One", "Two", "Three")):
+            mac("rungAccSolv" + nm, f"{100 * solv[lad[i]].mean():.1f}")
     (OUT / "results_numbers.tex").write_text("\n".join(L) + "\n")
 
 
@@ -266,20 +278,27 @@ def main() -> None:
 
     # ---- Table: references by group
     rr = []
-    for g in ("all_raw", "hard", "regular"):
+    for g in ("all_raw", "hard", "hard_solvable", "regular"):
         for mode in ("qo", "qa"):
             r = get(refs, ladder="L3", mode=mode, group=g)
             rr.append(f"{g.replace('_', ' ')} & {MODES[mode]} & {r.best_single_acc:.3f} & {r.best_single_cost:.4f} & {r.oracle_point_acc:.3f} & {r.oracle_point_cost:.4f} \\\\")
     write("results_refs.tex", "\\begin{tabular}{llrrrr}\n\\toprule\nGroup & Mode & Best Single acc. & cost & Oracle acc. & cost \\\\\n\\midrule\n"
           + "\n".join(rr) + "\n\\bottomrule\n\\end{tabular}\n")
 
-    # ---- Table: hard vs regular (routing AUC and AUROC), raw routers only
-    hr = []
-    for mode in ("qo", "qa"):
-        for v in [x for x in sorted(main3["variant"].unique(), key=vkey) if not x.endswith("+T") and x != "flat" and len(main3[(main3.variant == x) & (main3["mode"] == mode)])]:
-            hr.append(f"{MODES[mode]} & {vname(v)} & " + " & ".join(cell(get(main3, mode=mode, variant=v, group=g, metric=m)) for g in ("hard", "regular") for m in ("auroc", "curve_auc")) + " \\\\")
-    write("results_hardreg.tex", "\\begin{tabular}{llrrrr}\n\\toprule\n & & \\multicolumn{2}{c}{Hard} & \\multicolumn{2}{c}{Regular} \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\n"
-          "Mode & Router & AUROC & Routing AUC & AUROC & Routing AUC \\\\\n\\midrule\n" + "\n".join(hr) + "\n\\bottomrule\n\\end{tabular}\n")
+    # ---- Table: hard, hard-and-solvable-on-L3, regular: within-rung AUROC, within-dataset AUROC, routing AUC (raw routers and controls)
+    G3 = ("hard", "hard_solvable", "regular")
+    M3 = ("auroc_within_rung_mean", "auroc_within_dataset_rung", "curve_auc")
+    for fname, with_ci in (("results_hardreg.tex", False), ("appendix_hardreg_ci.tex", True)):
+        hr = []
+        for mode in ("qo", "qa"):
+            hr.append(f"\\multicolumn{{10}}{{l}}{{\\emph{{{MODES[mode]}}}}} \\\\")
+            for v in [x for x in sorted(main3["variant"].unique(), key=vkey) if not x.endswith("+T") and x != "flat" and len(main3[(main3.variant == x) & (main3["mode"] == mode)])]:
+                hr.append(f"{vname(v)} & " + " & ".join(cell(get(main3, mode=mode, variant=v, group=g, metric=m), ci=with_ci and m != "curve_auc") for g in G3 for m in M3) + " \\\\")
+            rr_ = [get(refs, ladder="L3", mode=mode, group=g) for g in G3]
+            hr.append("\\emph{Oracle / Random} & " + " & ".join(f"& & {r.oracle_frontier_auc:.3f} / {r.random_auc:.3f}" for r in rr_) + " \\\\")
+        write(fname, "\\begin{tabular}{lrrrrrrrrr}\n\\toprule\n & \\multicolumn{3}{c}{Hard} & \\multicolumn{3}{c}{Hard, solvable on L3} & \\multicolumn{3}{c}{Regular} \\\\\n"
+              "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n"
+              "Router" + " & AUROC rung & AUROC dataset & Routing AUC" * 3 + " \\\\\n\\midrule\n" + "\n".join(hr) + "\n\\bottomrule\n\\end{tabular}\n")
 
     # ---- Table: temperature scaling
     tp = pd.read_csv(TAB / "temperatures.csv") if (TAB / "temperatures.csv").stat().st_size > 1 else pd.DataFrame()

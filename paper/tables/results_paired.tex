@@ -6,14 +6,14 @@ jev - openai\_decisions [qo, L3] & ece & 0.003 (-0.020, 0.027) \\
 jev - openai\_decisions [qo, L3] & auroc & 0.127 (0.094, 0.161) \\
 jev - openai\_decisions [qo, L3] & auroc within rung mean & 0.143 (0.110, 0.177) \\
 jev - openai\_decisions [qo, L3] & curve auc & 0.005 (-0.009, 0.017) \\
-jev - luna\_stated [qo, L3] & ece & -0.197 (-0.216, -0.176) \\
-jev - luna\_stated [qo, L3] & auroc & -0.020 (-0.042, 0.005) \\
-jev - luna\_stated [qo, L3] & auroc within rung mean & -0.029 (-0.053, -0.002) \\
-jev - luna\_stated [qo, L3] & curve auc & 0.014 (0.002, 0.027) \\
-openai\_decisions - luna\_stated [qo, L3] & ece & -0.200 (-0.222, -0.177) \\
-openai\_decisions - luna\_stated [qo, L3] & auroc & -0.147 (-0.179, -0.115) \\
-openai\_decisions - luna\_stated [qo, L3] & auroc within rung mean & -0.171 (-0.206, -0.137) \\
-openai\_decisions - luna\_stated [qo, L3] & curve auc & 0.009 (-0.005, 0.022) \\
+jev - luna\_stated [qo, L3] & ece & -0.195 (-0.213, -0.173) \\
+jev - luna\_stated [qo, L3] & auroc & -0.029 (-0.051, -0.006) \\
+jev - luna\_stated [qo, L3] & auroc within rung mean & -0.037 (-0.061, -0.013) \\
+jev - luna\_stated [qo, L3] & curve auc & 0.014 (0.003, 0.026) \\
+openai\_decisions - luna\_stated [qo, L3] & ece & -0.198 (-0.219, -0.175) \\
+openai\_decisions - luna\_stated [qo, L3] & auroc & -0.157 (-0.189, -0.125) \\
+openai\_decisions - luna\_stated [qo, L3] & auroc within rung mean & -0.180 (-0.214, -0.146) \\
+openai\_decisions - luna\_stated [qo, L3] & curve auc & 0.009 (-0.003, 0.023) \\
 jev - trained [qo, L3] & ece & 0.092 (0.053, 0.110) \\
 jev - trained [qo, L3] & auroc & -0.035 (-0.074, 0.000) \\
 jev - trained [qo, L3] & auroc within rung mean & 0.003 (-0.036, 0.040) \\
@@ -22,27 +22,39 @@ openai\_decisions - trained [qo, L3] & ece & 0.089 (0.048, 0.110) \\
 openai\_decisions - trained [qo, L3] & auroc & -0.163 (-0.208, -0.120) \\
 openai\_decisions - trained [qo, L3] & auroc within rung mean & -0.140 (-0.187, -0.092) \\
 openai\_decisions - trained [qo, L3] & curve auc & -0.026 (-0.044, -0.005) \\
+trained - dataset\_id [qo, L3] & ece & 0.013 (-0.009, 0.031) \\
+trained - dataset\_id [qo, L3] & auroc & -0.072 (-0.096, -0.049) \\
+trained - dataset\_id [qo, L3] & auroc within rung mean & -0.081 (-0.110, -0.055) \\
+trained - dataset\_id [qo, L3] & curve auc & 0.033 (0.015, 0.047) \\
+jev - dataset\_id [qo, L3] & ece & 0.105 (0.065, 0.122) \\
+jev - dataset\_id [qo, L3] & auroc & -0.108 (-0.140, -0.075) \\
+jev - dataset\_id [qo, L3] & auroc within rung mean & -0.077 (-0.111, -0.043) \\
+jev - dataset\_id [qo, L3] & curve auc & 0.012 (-0.003, 0.028) \\
+luna\_stated - dataset\_id [qo, L3] & ece & 0.300 (0.257, 0.316) \\
+luna\_stated - dataset\_id [qo, L3] & auroc & -0.078 (-0.111, -0.046) \\
+luna\_stated - dataset\_id [qo, L3] & auroc within rung mean & -0.040 (-0.076, -0.005) \\
+luna\_stated - dataset\_id [qo, L3] & curve auc & -0.002 (-0.018, 0.012) \\
 jev+T - jev [qo, L3] & ece & -0.018 (-0.034, -0.004) \\
 jev+T - jev [qo, L3] & curve auc & 0.000 (0.000, 0.000) \\
 jev+T - jev [qo, L3] & auroc & 0.000 (0.000, 0.000) \\
 openai\_decisions+T - openai\_decisions [qo, L3] & ece & -0.042 (-0.058, -0.020) \\
 openai\_decisions+T - openai\_decisions [qo, L3] & curve auc & 0.000 (-0.001, 0.000) \\
 openai\_decisions+T - openai\_decisions [qo, L3] & auroc & 0.000 (0.000, 0.000) \\
-luna\_stated+T - luna\_stated [qo, L3] & ece & -0.137 (-0.159, -0.115) \\
-luna\_stated+T - luna\_stated [qo, L3] & curve auc & 0.000 (-0.001, 0.000) \\
+luna\_stated+T - luna\_stated [qo, L3] & ece & -0.131 (-0.148, -0.109) \\
+luna\_stated+T - luna\_stated [qo, L3] & curve auc & 0.000 (-0.002, -0.001) \\
 luna\_stated+T - luna\_stated [qo, L3] & auroc & 0.000 (0.000, 0.000) \\
 jev - openai\_decisions [qa, L3] & ece & 0.000 (-0.031, 0.026) \\
 jev - openai\_decisions [qa, L3] & auroc & 0.091 (0.059, 0.122) \\
 jev - openai\_decisions [qa, L3] & auroc within rung mean & 0.104 (0.073, 0.137) \\
 jev - openai\_decisions [qa, L3] & curve auc & 0.023 (0.006, 0.041) \\
-jev - luna\_stated [qa, L3] & ece & -0.014 (-0.043, 0.011) \\
-jev - luna\_stated [qa, L3] & auroc & -0.025 (-0.055, 0.008) \\
-jev - luna\_stated [qa, L3] & auroc within rung mean & -0.013 (-0.045, 0.020) \\
-jev - luna\_stated [qa, L3] & curve auc & 0.011 (-0.007, 0.030) \\
-openai\_decisions - luna\_stated [qa, L3] & ece & -0.013 (-0.039, 0.012) \\
-openai\_decisions - luna\_stated [qa, L3] & auroc & -0.115 (-0.142, -0.086) \\
-openai\_decisions - luna\_stated [qa, L3] & auroc within rung mean & -0.117 (-0.146, -0.086) \\
-openai\_decisions - luna\_stated [qa, L3] & curve auc & -0.012 (-0.026, 0.002) \\
+jev - luna\_stated [qa, L3] & ece & 0.015 (-0.012, 0.038) \\
+jev - luna\_stated [qa, L3] & auroc & -0.038 (-0.068, -0.006) \\
+jev - luna\_stated [qa, L3] & auroc within rung mean & -0.024 (-0.056, 0.010) \\
+jev - luna\_stated [qa, L3] & curve auc & 0.003 (-0.013, 0.023) \\
+openai\_decisions - luna\_stated [qa, L3] & ece & 0.015 (-0.008, 0.039) \\
+openai\_decisions - luna\_stated [qa, L3] & auroc & -0.128 (-0.154, -0.099) \\
+openai\_decisions - luna\_stated [qa, L3] & auroc within rung mean & -0.128 (-0.157, -0.097) \\
+openai\_decisions - luna\_stated [qa, L3] & curve auc & -0.020 (-0.032, -0.006) \\
 jev - trained [qa, L3] & ece & 0.201 (0.163, 0.223) \\
 jev - trained [qa, L3] & auroc & -0.031 (-0.062, -0.001) \\
 jev - trained [qa, L3] & auroc within rung mean & -0.005 (-0.036, 0.027) \\
@@ -51,14 +63,26 @@ openai\_decisions - trained [qa, L3] & ece & 0.201 (0.164, 0.227) \\
 openai\_decisions - trained [qa, L3] & auroc & -0.122 (-0.160, -0.084) \\
 openai\_decisions - trained [qa, L3] & auroc within rung mean & -0.109 (-0.152, -0.068) \\
 openai\_decisions - trained [qa, L3] & curve auc & -0.024 (-0.042, -0.004) \\
+trained - dataset\_id [qa, L3] & ece & 0.028 (0.002, 0.040) \\
+trained - dataset\_id [qa, L3] & auroc & -0.029 (-0.048, -0.011) \\
+trained - dataset\_id [qa, L3] & auroc within rung mean & -0.029 (-0.050, -0.009) \\
+trained - dataset\_id [qa, L3] & curve auc & 0.036 (0.021, 0.049) \\
+jev - dataset\_id [qa, L3] & ece & 0.229 (0.185, 0.243) \\
+jev - dataset\_id [qa, L3] & auroc & -0.060 (-0.091, -0.031) \\
+jev - dataset\_id [qa, L3] & auroc within rung mean & -0.033 (-0.065, -0.002) \\
+jev - dataset\_id [qa, L3] & curve auc & 0.034 (0.015, 0.054) \\
+luna\_stated - dataset\_id [qa, L3] & ece & 0.214 (0.171, 0.234) \\
+luna\_stated - dataset\_id [qa, L3] & auroc & -0.023 (-0.060, 0.010) \\
+luna\_stated - dataset\_id [qa, L3] & auroc within rung mean & -0.009 (-0.048, 0.024) \\
+luna\_stated - dataset\_id [qa, L3] & curve auc & 0.031 (0.012, 0.047) \\
 jev+T - jev [qa, L3] & ece & -0.080 (-0.095, -0.053) \\
 jev+T - jev [qa, L3] & curve auc & 0.000 (-0.001, 0.000) \\
 jev+T - jev [qa, L3] & auroc & 0.000 (0.000, 0.000) \\
 openai\_decisions+T - openai\_decisions [qa, L3] & ece & -0.159 (-0.181, -0.133) \\
 openai\_decisions+T - openai\_decisions [qa, L3] & curve auc & 0.000 (-0.001, 0.000) \\
 openai\_decisions+T - openai\_decisions [qa, L3] & auroc & 0.000 (0.000, 0.000) \\
-luna\_stated+T - luna\_stated [qa, L3] & ece & -0.122 (-0.148, -0.099) \\
-luna\_stated+T - luna\_stated [qa, L3] & curve auc & 0.000 (0.000, 0.001) \\
+luna\_stated+T - luna\_stated [qa, L3] & ece & -0.091 (-0.114, -0.071) \\
+luna\_stated+T - luna\_stated [qa, L3] & curve auc & 0.000 (0.001, 0.002) \\
 luna\_stated+T - luna\_stated [qa, L3] & auroc & 0.000 (0.000, 0.000) \\
 jev: qa - qo [L3] & auroc & 0.047 (0.017, 0.079) \\
 jev: qa - qo [L3] & auroc within rung mean & 0.044 (0.011, 0.076) \\
@@ -68,10 +92,10 @@ openai\_decisions: qa - qo [L3] & auroc & 0.084 (0.044, 0.123) \\
 openai\_decisions: qa - qo [L3] & auroc within rung mean & 0.083 (0.042, 0.123) \\
 openai\_decisions: qa - qo [L3] & ece & 0.128 (0.098, 0.158) \\
 openai\_decisions: qa - qo [L3] & curve auc & 0.007 (-0.010, 0.022) \\
-luna\_stated: qa - qo [L3] & auroc & 0.052 (0.019, 0.087) \\
-luna\_stated: qa - qo [L3] & auroc within rung mean & 0.029 (-0.005, 0.064) \\
-luna\_stated: qa - qo [L3] & ece & -0.059 (-0.087, -0.032) \\
-luna\_stated: qa - qo [L3] & curve auc & 0.028 (0.010, 0.044) \\
+luna\_stated: qa - qo [L3] & auroc & 0.055 (0.020, 0.092) \\
+luna\_stated: qa - qo [L3] & auroc within rung mean & 0.031 (-0.006, 0.065) \\
+luna\_stated: qa - qo [L3] & ece & -0.086 (-0.112, -0.059) \\
+luna\_stated: qa - qo [L3] & curve auc & 0.036 (0.018, 0.052) \\
 trained: qa - qo [L3] & auroc & 0.043 (0.032, 0.056) \\
 trained: qa - qo [L3] & auroc within rung mean & 0.052 (0.037, 0.068) \\
 trained: qa - qo [L3] & ece & 0.015 (-0.009, 0.031) \\
@@ -84,13 +108,69 @@ openai\_decisions+T: qa - qo [L3] & auroc & 0.084 (0.044, 0.123) \\
 openai\_decisions+T: qa - qo [L3] & auroc within rung mean & 0.083 (0.042, 0.123) \\
 openai\_decisions+T: qa - qo [L3] & ece & 0.010 (-0.004, 0.028) \\
 openai\_decisions+T: qa - qo [L3] & curve auc & 0.007 (-0.010, 0.022) \\
-luna\_stated+T: qa - qo [L3] & auroc & 0.052 (0.019, 0.087) \\
-luna\_stated+T: qa - qo [L3] & auroc within rung mean & 0.029 (-0.005, 0.064) \\
-luna\_stated+T: qa - qo [L3] & ece & -0.044 (-0.065, -0.027) \\
-luna\_stated+T: qa - qo [L3] & curve auc & 0.028 (0.011, 0.044) \\
+luna\_stated+T: qa - qo [L3] & auroc & 0.055 (0.020, 0.092) \\
+luna\_stated+T: qa - qo [L3] & auroc within rung mean & 0.031 (-0.006, 0.065) \\
+luna\_stated+T: qa - qo [L3] & ece & -0.045 (-0.068, -0.032) \\
+luna\_stated+T: qa - qo [L3] & curve auc & 0.036 (0.021, 0.055) \\
 share of (ECE openai\_decisions - ECE jev) closed by +T [qo, L3] & fraction & -12.846 (-44.078, 32.061) \\
-share of (ECE luna\_stated - ECE jev) closed by +T [qo, L3] & fraction & 0.696 (0.593, 0.817) \\
+share of (ECE luna\_stated - ECE jev) closed by +T [qo, L3] & fraction & 0.674 (0.562, 0.778) \\
 share of (ECE openai\_decisions - ECE jev) closed by +T [qa, L3] & fraction & 476.707 (-150.388, 212.813) \\
-share of (ECE luna\_stated - ECE jev) closed by +T [qa, L3] & fraction & 8.846 (-70.130, 54.779) \\
+share of (ECE luna\_stated - ECE jev) closed by +T [qa, L3] & fraction & -6.253 (-87.722, 64.666) \\
+trained - dataset\_id [qa, L3, hard] & auroc within rung mean & -0.024 (-0.096, 0.058) \\
+trained - dataset\_id [qa, L3, hard] & curve auc & 0.063 (0.039, 0.086) \\
+trained - jev [qa, L3, hard] & auroc within rung mean & 0.135 (0.048, 0.221) \\
+trained - jev [qa, L3, hard] & curve auc & 0.026 (-0.001, 0.049) \\
+trained - openai\_decisions [qa, L3, hard] & auroc within rung mean & 0.191 (0.087, 0.292) \\
+trained - openai\_decisions [qa, L3, hard] & curve auc & 0.042 (0.011, 0.068) \\
+trained - luna\_stated [qa, L3, hard] & auroc within rung mean & 0.071 (-0.023, 0.164) \\
+trained - luna\_stated [qa, L3, hard] & curve auc & 0.037 (0.010, 0.067) \\
+jev - dataset\_id [qa, L3, hard] & auroc within rung mean & -0.159 (-0.248, -0.050) \\
+jev - dataset\_id [qa, L3, hard] & curve auc & 0.037 (0.012, 0.062) \\
+luna\_stated - dataset\_id [qa, L3, hard] & auroc within rung mean & -0.094 (-0.178, -0.020) \\
+luna\_stated - dataset\_id [qa, L3, hard] & curve auc & 0.026 (-0.001, 0.046) \\
+jev - openai\_decisions [qa, L3, hard] & auroc within rung mean & 0.056 (-0.041, 0.152) \\
+jev - openai\_decisions [qa, L3, hard] & curve auc & 0.016 (-0.006, 0.038) \\
+trained - dataset\_id [qa, L3, hard\_solvable] & auroc within rung mean & -0.025 (-0.090, 0.043) \\
+trained - dataset\_id [qa, L3, hard\_solvable] & curve auc & 0.122 (0.068, 0.172) \\
+trained - jev [qa, L3, hard\_solvable] & auroc within rung mean & 0.060 (-0.036, 0.148) \\
+trained - jev [qa, L3, hard\_solvable] & curve auc & 0.105 (0.042, 0.154) \\
+trained - openai\_decisions [qa, L3, hard\_solvable] & auroc within rung mean & 0.064 (-0.026, 0.147) \\
+trained - openai\_decisions [qa, L3, hard\_solvable] & curve auc & 0.179 (0.103, 0.238) \\
+trained - luna\_stated [qa, L3, hard\_solvable] & auroc within rung mean & -0.053 (-0.130, 0.027) \\
+trained - luna\_stated [qa, L3, hard\_solvable] & curve auc & 0.147 (0.076, 0.210) \\
+jev - dataset\_id [qa, L3, hard\_solvable] & auroc within rung mean & -0.085 (-0.183, 0.022) \\
+jev - dataset\_id [qa, L3, hard\_solvable] & curve auc & 0.017 (-0.050, 0.088) \\
+luna\_stated - dataset\_id [qa, L3, hard\_solvable] & auroc within rung mean & 0.028 (-0.041, 0.102) \\
+luna\_stated - dataset\_id [qa, L3, hard\_solvable] & curve auc & -0.025 (-0.100, 0.045) \\
+jev - openai\_decisions [qa, L3, hard\_solvable] & auroc within rung mean & 0.004 (-0.067, 0.085) \\
+jev - openai\_decisions [qa, L3, hard\_solvable] & curve auc & 0.074 (0.021, 0.127) \\
+trained - dataset\_id [qo, L3, hard] & auroc within rung mean & -0.024 (-0.110, 0.075) \\
+trained - dataset\_id [qo, L3, hard] & curve auc & 0.052 (0.026, 0.075) \\
+trained - jev [qo, L3, hard] & auroc within rung mean & 0.143 (0.044, 0.234) \\
+trained - jev [qo, L3, hard] & curve auc & 0.019 (-0.007, 0.043) \\
+trained - openai\_decisions [qo, L3, hard] & auroc within rung mean & 0.165 (0.066, 0.259) \\
+trained - openai\_decisions [qo, L3, hard] & curve auc & 0.038 (0.011, 0.063) \\
+trained - luna\_stated [qo, L3, hard] & auroc within rung mean & 0.124 (0.028, 0.210) \\
+trained - luna\_stated [qo, L3, hard] & curve auc & 0.032 (0.008, 0.054) \\
+jev - dataset\_id [qo, L3, hard] & auroc within rung mean & -0.166 (-0.233, -0.099) \\
+jev - dataset\_id [qo, L3, hard] & curve auc & 0.033 (0.012, 0.055) \\
+luna\_stated - dataset\_id [qo, L3, hard] & auroc within rung mean & -0.147 (-0.224, -0.071) \\
+luna\_stated - dataset\_id [qo, L3, hard] & curve auc & 0.020 (0.000, 0.042) \\
+jev - openai\_decisions [qo, L3, hard] & auroc within rung mean & 0.022 (-0.049, 0.106) \\
+jev - openai\_decisions [qo, L3, hard] & curve auc & 0.019 (0.002, 0.036) \\
+trained - dataset\_id [qo, L3, hard\_solvable] & auroc within rung mean & -0.046 (-0.126, 0.033) \\
+trained - dataset\_id [qo, L3, hard\_solvable] & curve auc & 0.100 (0.036, 0.160) \\
+trained - jev [qo, L3, hard\_solvable] & auroc within rung mean & 0.084 (0.010, 0.154) \\
+trained - jev [qo, L3, hard\_solvable] & curve auc & 0.067 (0.000, 0.130) \\
+trained - openai\_decisions [qo, L3, hard\_solvable] & auroc within rung mean & 0.093 (0.007, 0.173) \\
+trained - openai\_decisions [qo, L3, hard\_solvable] & curve auc & 0.092 (0.026, 0.155) \\
+trained - luna\_stated [qo, L3, hard\_solvable] & auroc within rung mean & 0.083 (0.009, 0.156) \\
+trained - luna\_stated [qo, L3, hard\_solvable] & curve auc & 0.078 (0.021, 0.131) \\
+jev - dataset\_id [qo, L3, hard\_solvable] & auroc within rung mean & -0.130 (-0.185, -0.073) \\
+jev - dataset\_id [qo, L3, hard\_solvable] & curve auc & 0.033 (-0.032, 0.092) \\
+luna\_stated - dataset\_id [qo, L3, hard\_solvable] & auroc within rung mean & -0.130 (-0.192, -0.067) \\
+luna\_stated - dataset\_id [qo, L3, hard\_solvable] & curve auc & 0.022 (-0.031, 0.072) \\
+jev - openai\_decisions [qo, L3, hard\_solvable] & auroc within rung mean & 0.009 (-0.041, 0.061) \\
+jev - openai\_decisions [qo, L3, hard\_solvable] & curve auc & 0.025 (-0.020, 0.070) \\
 \bottomrule
 \end{tabular}

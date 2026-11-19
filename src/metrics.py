@@ -58,6 +58,32 @@ def auroc(p, y, w=None) -> float:
     return float(roc_auc_score(y, p, sample_weight=w))
 
 
+def _fast_auroc(p: np.ndarray, y: np.ndarray) -> float:
+    """Rank-based AUROC (Mann-Whitney U), ties counted as one half. Same value as roc_auc_score, much faster."""
+    from scipy.stats import rankdata
+    n1 = int(y.sum()); n0 = len(y) - n1
+    if n1 == 0 or n0 == 0:
+        return float("nan")
+    r = rankdata(p)
+    return float((r[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def auroc_within_strata(P, C, strata) -> float:
+    """AUROC computed separately in every (stratum, rung) cell that has both outcomes, then averaged with cell size as
+    weight. With strata = dataset this removes the between-dataset component as well as the between-model one, so a
+    score that only knows which dataset a query comes from gets exactly 0.5."""
+    P, C, strata = np.asarray(P, float), np.asarray(C, float), np.asarray(strata)
+    vals, ws = [], []
+    for s in np.unique(strata):
+        m = strata == s
+        for k in range(P.shape[1]):
+            y = C[m, k]
+            a = _fast_auroc(P[m, k], y)
+            if not np.isnan(a):
+                vals.append(a); ws.append(len(y))
+    return float(np.average(vals, weights=ws)) if vals else float("nan")
+
+
 def confidence_metrics(P, C, w=None, n_bins: int = 15) -> dict:
     """Pooled ECE, adaptive ECE, Brier, AUROC over all (q, m) pairs, plus per-rung AUROC."""
     P, C = np.asarray(P, float), np.asarray(C, float)

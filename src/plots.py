@@ -14,12 +14,12 @@ import pandas as pd
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 9.5, "axes.labelsize": 9, "legend.fontsize": 8, "xtick.labelsize": 8.5,
                      "ytick.labelsize": 8.5, "figure.dpi": 100, "axes.spines.top": False, "axes.spines.right": False})
 
-COLORS = {"jev": "#D55E00", "openai_decisions": "#0072B2", "luna_stated": "#009E73", "trained": "#CC79A7", "flat": "#7F7F7F"}
-MARKERS = {"jev": "o", "openai_decisions": "s", "luna_stated": "^", "trained": "D", "flat": "x"}
-STYLES = {"jev": "-", "openai_decisions": "--", "luna_stated": "-.", "trained": ":", "flat": (0, (1, 1))}
-NAMES = {"jev": "Jev", "openai_decisions": "GPT-6 Luna (Decisions)", "luna_stated": "GPT-6 Luna (chat)", "trained": "Trained (emb.+LR)", "flat": "Flat"}
+COLORS = {"jev": "#D55E00", "openai_decisions": "#0072B2", "luna_stated": "#009E73", "trained": "#CC79A7", "flat": "#7F7F7F", "dataset_id": "#E69F00"}
+MARKERS = {"jev": "o", "openai_decisions": "s", "luna_stated": "^", "trained": "D", "flat": "x", "dataset_id": "P"}
+STYLES = {"jev": "-", "openai_decisions": "--", "luna_stated": "-.", "trained": ":", "flat": (0, (1, 1)), "dataset_id": (0, (5, 2))}
+NAMES = {"jev": "Jev", "openai_decisions": "GPT-6 Luna (Decisions)", "luna_stated": "GPT-6 Luna (chat)", "trained": "Trained (emb.+LR)", "flat": "Flat", "dataset_id": "Dataset ID only"}
 MODE_NAMES = {"qo": "query-only (routing)", "qa": "query+answer (cascade)"}
-SHORT = {"jev": "Jev", "openai_decisions": "Dec.", "luna_stated": "Chat", "trained": "Trained", "flat": "Flat"}
+SHORT = {"jev": "Jev", "openai_decisions": "Dec.", "luna_stated": "Chat", "trained": "Trained", "flat": "Flat", "dataset_id": "Dataset"}
 
 
 def short_label(variant: str) -> str:
@@ -157,7 +157,7 @@ def fig5_transfer(tr: pd.DataFrame, refs: pd.DataFrame, out_dir: Path) -> None:
     Tuned thresholds are omitted: matching Best Single's validation accuracy puts every router at Best Single by construction."""
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.2), sharey=True)
     for ax, mode in zip(axes, ("qo", "qa")):
-        d = tr[(tr["mode"] == mode) & (tr["ladder"] == "L3") & ~tr["variant"].str.endswith("+T")]
+        d = tr[(tr["mode"] == mode) & (tr["ladder"] == "L3") & ~tr["variant"].str.endswith("+T") & (tr["variant"] != "dataset_id")]
         r = refs[(refs["ladder"] == "L3") & (refs["mode"] == mode) & (refs["group"] == "all_raw")].iloc[0]
         ax.scatter([r.best_single_cost], [r.best_single_acc], marker="*", s=170, color="black", zorder=5, label="Best Single")
         for v in d["variant"]:
@@ -204,14 +204,14 @@ def make_all(tab: Path, fig_dir: Path) -> None:
     """Draw every figure from results/tables/*.csv only, so figures regenerate without rerunning the analysis."""
     m3, m13 = pd.read_csv(tab / "main_L3.csv"), pd.read_csv(tab / "main_L13.csv")
     allm = pd.concat([m3, m13])
-    a = allm[(allm["group"] == "all_raw") & allm["metric"].isin(["ece", "auroc_within_rung_mean", "curve_auc"])]
+    a = allm[(allm["group"] == "all_raw") & (allm["variant"] != "dataset_id") & allm["metric"].isin(["ece", "auroc_within_rung_mean", "curve_auc"])]
     pts = a.pivot_table(index=["variant", "mode", "ladder"], columns="metric", values="value").reset_index().rename(columns={"auroc_within_rung_mean": "auroc_within"})
     fig1_money_plot(pts, fig_dir)
     curves, refs = pd.read_csv(tab / "curves.csv"), pd.read_csv(tab / "curve_refs.csv")
     for ladder, name in (("L3", "fig2_cost_accuracy_L3"), ("L13", "fig7_cost_accuracy_L13")):
         panels = []
         for m in ("qo", "qa"):
-            c = curves[(curves.ladder == ladder) & (curves["mode"] == m) & ~curves.variant.str.endswith("+T")]
+            c = curves[(curves.ladder == ladder) & (curves["mode"] == m) & ~curves.variant.str.endswith("+T") & (curves.variant != "dataset_id")]
             if c.empty:
                 continue
             r = refs[(refs.ladder == ladder) & (refs["mode"] == m)]

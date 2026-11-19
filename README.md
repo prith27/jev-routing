@@ -5,10 +5,11 @@
 Cascade routers try a cheap model first and escalate when a confidence score says the answer is probably wrong. We separate two properties of that score, calibration and discrimination, using Jev (a model trained for calibration) as a natural experiment, on 2,000 queries from seven benchmarks with precomputed answers from 13 models.
 
 ## Main findings (test set, L3 ladder)
-- Next to OpenAI's decisions model, which has the same interface, Jev was not better calibrated but discriminated better.
-- One fitted temperature cuts every router's calibration error without changing any routing decision.
-- No router, Jev included, beat the best single model or a random router on the cost-accuracy curve.
-- On hard queries, within a rung, routers were near chance; only a classifier trained on labeled data (and the Luna chat model once it saw the answer) did better.
+- On hard queries, general-purpose confidence is at chance, calibrated or not. Within a rung, Jev, OpenAI's decisions model and the Luna chat model do not rank right answers above wrong ones when they see only the query, including on the hard queries the ladder can solve.
+- Only labeled in-domain data helps there, and most of that help is knowing the benchmark: a control that sees only the dataset name discriminates as well as the trained classifier.
+- On regular queries the general routers do carry per-query signal, even within a dataset, especially once they see the answer.
+- Next to OpenAI's decisions model (same interface), Jev was not better calibrated but discriminated better. One fitted temperature cuts every router's calibration error, and with one global threshold it cannot change a routing decision.
+- No router beat the best single model on the overall cost-accuracy curve.
 
 All numbers, intervals and caveats are in the paper (`paper/main.pdf`) and are generated from `results/tables/`.
 
@@ -30,10 +31,10 @@ make test
 `results/scores/` holds the committed score tables. `make analyze` regenerates every table and figure from them.
 
 ## Rerun with keys
-Copy `.env.example` to `.env` and fill `OPENROUTER_API_KEY` (Jev, via OpenRouter's Decisions API) and `OPENAI_API_KEY` (prompted LLM and embeddings), run `make check-keys`, then `make pilot` and `make score`. Scoring is cached and resumable. Every call's cost is logged to `results/tables/spend.csv` (reported by the provider for Jev, estimated from tokens x list price for OpenAI) and the run halts at the cap in `configs/default.yaml`.
+Copy `.env.example` to `.env` and fill `OPENROUTER_API_KEY` (Jev, via OpenRouter's Decisions API) and `OPENAI_API_KEY` (prompted LLM and embeddings), run `make check-keys`, then `make pilot` and `make score` (which also runs the two extra Luna chat draws, `scripts/03c_luna_repeats.py`). Scoring is cached and resumable. Every call's cost is logged to `results/tables/spend.csv` (reported by the provider for Jev, estimated from tokens x list price for OpenAI) and the run halts at the cap in `configs/default.yaml`.
 
 ## Expected spend
-_TBD (recorded in `results/tables/spend.csv`)._
+About $12.50 in total for the whole project, including the pilot and a discarded earlier pilot (every call is logged in `results/tables/spend.csv`).
 
 ## Citation
 ```bibtex

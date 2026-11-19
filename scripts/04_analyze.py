@@ -5,7 +5,9 @@ Inputs  results/scores/scores_*.parquet (router scores incl. cost_usd) and resul
 Outputs results/tables/*.csv and results/figures/*.{png,pdf}.
 
 Per (mode, ladder) task: temperature scaling (R6) fitted on val; flat control (R5); all metrics on TEST for
-{all raw, all reweighted, hard, regular} with 95% bootstrap CIs; threshold transfer; router-cost on/off; references.
+{all raw, all reweighted, hard, hard and solvable on this ladder, regular} with 95% bootstrap CIs; threshold transfer;
+router-cost on/off; references. Controls: flat (R5) and a dataset-ID-only logistic regression (one-hot dataset name).
+Luna chat (R2) uses the mean of three draws on val/test when scripts/03c_luna_repeats.py has been run.
 Then across tasks: cross-router correlations (RQ3), paired differences (H1-H5), figures.
 Bootstrap = resampling test queries (1,000 for L3, 300 for L13), the reference bundle is recomputed per resample.
 """
@@ -29,6 +31,7 @@ from src import cascade as cs
 from src import metrics as mt
 from src import plots
 from src.bootstrap import bootstrap_draws, percentile_ci
+from src.scorers import trained as tr_mod
 
 TAB, FIG, SCD = ROOT / "results" / "tables", ROOT / "results" / "figures", ROOT / "results" / "scores"
 CFG = yaml.safe_load((ROOT / "configs" / "default.yaml").read_text())
@@ -36,7 +39,8 @@ import os
 N_BOOT = {"L3": int(os.environ.get("ANALYSIS_NBOOT_L3", 1000)), "L13": int(os.environ.get("ANALYSIS_NBOOT_L13", 300))}   # env overrides are for debugging only
 N_LAMBDA_BOOT = 120
 TEMP_ROUTERS = ("jev", "openai_decisions", "luna_stated")
-GROUPS = ("all_raw", "all_reweighted", "hard", "regular")
+GROUPS = ("all_raw", "all_reweighted", "hard", "hard_solvable", "regular")
+CONTROLS = ("flat", "dataset_id")      # diagnostic controls, kept out of the cross-router correlations
 KEY_METRICS = ["ece", "ece_adaptive", "brier", "auroc", "auroc_within_rung_mean", "curve_auc", "gap_to_oracle", "gain_over_best_single",
                "cost_savings_at_matched_acc", "pareto_distance", "acc_at_fixed_tau", "cost_at_fixed_tau", "max_acc"]
 TASKS: dict = {}
@@ -54,10 +58,28 @@ def load_inputs():
 
 
 def load_scores() -> pd.DataFrame:
-    files = sorted(SCD.glob("scores_L*_q*.parquet")) + sorted(SCD.glob("scores_trained_*.parquet"))
+    files = sorted(f for f in SCD.glob("scores_L*_q*.parquet") if f.name.startswith("scores_L")) + sorted(SCD.glob("scores_trained_*.parquet"))
+    # (startswith guards against case-insensitive matching of scores_luna_reps_*, which is merged below)
     if not files:
         sys.exit("no score files in results/scores")
-    return pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    sc = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    # Luna chat (R2) is noisy draw to draw: where scripts/03c_luna_repeats.py added two more draws (val and test), use the
+    # mean of the three draws and charge the router cost of all three calls. A draw that failed (NaN) is skipped in the mean.
+    for f in sorted(f for f in SCD.glob("scores_luna_reps_L3_*.parquet") if f.name.startswith("scores_luna_reps")):
+        reps = pd.read_parquet(f)
+        mode = reps["mode"].iloc[0]
+        agg = reps.groupby(["qid", "model"]).agg(p_sum=("p", lambda s: s.sum(min_count=1)), p_n=("p", "count"),
+                                                 c_sum=("cost_usd", lambda s: s.fillna(0).sum())).reset_index()
+        m = (sc["router"] == "luna_stated") & (sc["mode"] == mode) & (sc["ladder"] == "L3")
+        base = sc[m].merge(agg, on=["qid", "model"], how="left")
+        has = base["p_n"].notna()
+        p0 = base["p"].fillna(0); n0 = base["p"].notna().astype(int)
+        # rounded to 6 decimals: means of the same draws computed in different orders differ by float noise, and a monotone
+        # map can merge values one ulp apart, which would change ties (and AUROC) under temperature scaling
+        base.loc[has, "p"] = ((p0 + base["p_sum"].fillna(0)) / (n0 + base["p_n"].fillna(0)).replace(0, np.nan))[has].round(6)
+        base.loc[has, "cost_usd"] = (base["cost_usd"].fillna(0) + base["c_sum"])[has]
+        sc = pd.concat([sc[~m], base[sc.columns]], ignore_index=True)
+    return sc
 
 
 def pivot(df, qids, models, col):
@@ -78,13 +100,18 @@ def build_tasks(q, o, scores, ladders):
         if mode == "qo":                       # R5 flat signal: train accuracy of each rung, same for every query (HLD 8.4)
             P["flat"] = np.tile(C[split == "train"].mean(axis=0), (len(qids), 1))
             RC["flat"] = np.zeros_like(C)
+        # dataset-ID control: one logistic regression per rung on a one-hot of the dataset name only (fit on train, C on val
+        # by Brier, same recipe as R4). It sees neither the query text nor the answer, so it is identical in both modes.
+        X = pd.get_dummies(q["dataset"]).to_numpy(float)
+        P["dataset_id"] = tr_mod.fit_predict({m: X for m in models}, C, models, split)
+        RC["dataset_id"] = np.zeros_like(C)
         valid = np.ones(len(qids), bool)       # exclude NaN pairs consistently across routers (HLD 14)
         for r, m in P.items():
-            if r != "flat":
+            if r not in CONTROLS:
                 valid &= ~np.isnan(m).any(axis=1)
         TASKS[(mode, ladder)] = dict(mode=mode, ladder=ladder, models=models, C=C, cost=cost, P=P, RC=RC, valid=valid,
-                                     split=split, group=q["group"].to_numpy(), weight=q["weight"].to_numpy(), qids=np.array(qids),
-                                     nan={r: pd.Series(np.isnan(m).any(axis=1)).groupby(q["group"].to_numpy()).mean().to_dict() for r, m in P.items() if r != "flat"})
+                                     split=split, group=q["group"].to_numpy(), dataset=q["dataset"].to_numpy(), solvable=C.max(axis=1) > 0, weight=q["weight"].to_numpy(), qids=np.array(qids),
+                                     nan={r: pd.Series(np.isnan(m).any(axis=1)).groupby(q["group"].to_numpy()).mean().to_dict() for r, m in P.items() if r not in CONTROLS})
 
 
 # ------------------------------------------------------------------------------------------------- one task
@@ -125,9 +152,11 @@ def run_task(key):
             checks.append(f"{ladder} {mode} {r}: AUROC raw {a0:.10f} vs scaled {a1:.10f} equal={abs(a0 - a1) < 1e-9}")
             assert abs(a0 - a1) < 1e-9, "temperature scaling changed AUROC"
 
-    groups = {"all_raw": (te, None), "all_reweighted": (te, D["weight"][te]),
-              "hard": (te[D["group"][te] == "hard"], None), "regular": (te[D["group"][te] == "regular"], None)}
-    rows, draws_all = [], {}
+    hard_te = te[D["group"][te] == "hard"]
+    groups = {"all_raw": (te, None), "all_reweighted": (te, D["weight"][te]), "hard": (hard_te, None),
+              "hard_solvable": (hard_te[D["solvable"][hard_te]], None),     # hard queries where at least one rung of THIS ladder is right
+              "regular": (te[D["group"][te] == "regular"], None)}
+    rows, draws_all, draws_grp, points_grp = [], {}, {}, {}
     nb = N_BOOT[ladder]
     for gname, (pos, w) in groups.items():
         point = eval_variants(D, variants, pos, w, unique=True, n_lambda=600)
@@ -145,6 +174,25 @@ def run_task(key):
         if gname == "all_raw":
             draws_all = {v: {m: np.array([d[v][m] for d in draws]) for m in KEY_METRICS} for v in variants}
             points_all = point
+        elif gname in ("hard", "hard_solvable"):
+            hm = ("auroc_within_rung_mean", "curve_auc", "gain_over_best_single")
+            draws_grp[gname] = {v: {m: np.array([d[v][m] for d in draws]) for m in hm} for v in variants}
+            points_grp[gname] = {v: {m: point[v][m] for m in hm} for v in variants}
+
+    # within-dataset-and-rung AUROC: per-query discrimination after removing what dataset identity alone explains.
+    # Raw routers only (temperature scaling cannot change a ranking). Same resamples as above (same seed and n).
+    raw = [v for v in variants if not v.endswith("+T")]
+    for gname in ("all_raw", "hard", "hard_solvable", "regular"):
+        pos = groups[gname][0]
+        def fwd(idx, pos=pos):
+            sel = pos[idx]
+            return {v: mt.auroc_within_strata(variants[v][0][sel], C[sel], D["dataset"][sel]) for v in raw}
+        point = fwd(np.arange(len(pos)))
+        draws = bootstrap_draws(fwd, len(pos), nb, seed=42)
+        for v in raw:
+            lo, hi = percentile_ci([d[v] for d in draws])
+            rows.append({"ladder": ladder, "mode": mode, "variant": v, "group": gname, "metric": "auroc_within_dataset_rung", "value": point[v],
+                         "ci_lo": lo, "ci_hi": hi, "n_queries": len(pos)})
 
     # references, reliability, curves, sanity check (test, all raw)
     C_te, cost_te = C[te], cost[te]
@@ -155,8 +203,8 @@ def run_task(key):
     refrows = [{"ladder": ladder, "mode": mode, "group": "all_raw", "best_single_rung": bs["rung"] + 1, "best_single_model": models[bs["rung"]],
                 "best_single_acc": bs["acc"], "best_single_cost": bs["cost"], "oracle_point_acc": orc["acc"], "oracle_point_cost": orc["cost"],
                 "oracle_frontier_auc": mt.oracle_curve_auc(front, lo_, hi_), "random_auc": mt.curve_auc(rnd, lo_, hi_), "cost_lo": lo_, "cost_hi": hi_}]
-    for g in ("hard", "regular"):
-        pg = te[D["group"][te] == g]
+    for g in ("hard", "hard_solvable", "regular"):
+        pg = groups[g][0]
         rg = mt.reference_bundle(C[pg], cost[pg], mode, None, 600)
         og = cs.oracle_point(C[pg], cost[pg], mode)
         refrows.append({"ladder": ladder, "mode": mode, "group": g, "best_single_rung": rg["bs"]["rung"] + 1, "best_single_model": models[rg["bs"]["rung"]],
@@ -199,7 +247,7 @@ def run_task(key):
             cm = mt.confidence_metrics(variants[v][0][te], C_te, None, 15)
             perrung += [{"ladder": ladder, "mode": mode, "variant": v, "rung": k + 1, "model": models[k], "auroc": cm[f"auroc_rung{k + 1}"]} for k in range(len(models))]
     return {"key": key, "rows": rows, "refs": refrows, "rel": rel, "curves": curves, "plot_refs": plot_refs, "transfer": trows, "temps": temps,
-            "e7": e7, "perrung": perrung, "draws": draws_all, "points": points_all, "checks": checks, "nan": D["nan"], "n_test": int(te.size),
+            "e7": e7, "perrung": perrung, "draws": draws_all, "points": points_all, "draws_grp": draws_grp, "points_grp": points_grp, "checks": checks, "nan": D["nan"], "n_test": int(te.size),
             "n_valid": int(valid.sum()), "seconds": time.time() - t0}
 
 
@@ -217,6 +265,8 @@ def correlations(results):
     for res in results:
         mode, ladder = res["key"]
         for v, dr in res["draws"].items():
+            if v in CONTROLS:
+                continue
             pts.append({"variant": v, "mode": mode, "ladder": ladder, "point": res["points"][v], "draws": dr})
     n_boot = min(len(p["draws"]["ece"]) for p in pts)
 
@@ -232,8 +282,7 @@ def correlations(results):
 
     metrics = ("ece", "auroc", "curve_auc", "auroc_within_rung_mean")
     rows = []
-    for name, sel in (("all points", pts), ("excluding flat", [p for p in pts if p["variant"] != "flat"]),
-                      ("raw routers only (no +T, no flat)", [p for p in pts if p["variant"] != "flat" and not p["variant"].endswith("+T")])):
+    for name, sel in (("excluding flat", pts), ("raw routers only (no +T, no flat)", [p for p in pts if not p["variant"].endswith("+T")])):
         for center in (False, True):
             def view(getter):
                 return [{"mode": p["mode"], "ladder": p["ladder"], "k": {m: getter(p, m) for m in metrics}} for p in sel]
@@ -260,7 +309,8 @@ def paired_differences(results):
         rows.append({"comparison": label, "kind": kind, "metric": metric, "value": P[a][metric] - P[b][metric], "ci_lo": lo, "ci_hi": hi})
 
     for mode in ("qo", "qa"):
-        for a, b in (("jev", "openai_decisions"), ("jev", "luna_stated"), ("openai_decisions", "luna_stated"), ("jev", "trained"), ("openai_decisions", "trained")):
+        for a, b in (("jev", "openai_decisions"), ("jev", "luna_stated"), ("openai_decisions", "luna_stated"), ("jev", "trained"), ("openai_decisions", "trained"),
+                     ("trained", "dataset_id"), ("jev", "dataset_id"), ("luna_stated", "dataset_id")):
             for m in ("ece", "brier", "auroc", "auroc_within_rung_mean", "curve_auc"):
                 add(f"{a} - {b} [{mode}, L3]", (( mode, "L3"), a), ((mode, "L3"), b), m, "router difference (H1, H2)")
         for v in TEMP_ROUTERS:
@@ -280,6 +330,20 @@ def paired_differences(results):
                 pgap = P[ks[1]]["ece"] - P[ks[0]]["ece"]
                 rows.append({"comparison": f"share of (ECE {llm} - ECE jev) closed by +T [{mode}, L3]", "kind": "H5 recovery", "metric": "fraction",
                              "value": (P[ks[1]]["ece"] - P[ks[2]]["ece"]) / pgap if abs(pgap) > 1e-6 else np.nan, "ci_lo": lo, "ci_hi": hi})
+    # the hard-query story: does the trained router beat the dataset-ID control, and the general-purpose routers, on hard queries?
+    for r in results:
+        mode, ladder = r["key"]
+        if ladder != "L3":
+            continue
+        for g, dg in r["draws_grp"].items():
+            pg = r["points_grp"][g]
+            for a, b in (("trained", "dataset_id"), ("trained", "jev"), ("trained", "openai_decisions"), ("trained", "luna_stated"),
+                         ("jev", "dataset_id"), ("luna_stated", "dataset_id"), ("jev", "openai_decisions")):
+                if a in dg and b in dg:
+                    for m in dg[a]:
+                        lo, hi = percentile_ci(dg[a][m] - dg[b][m])
+                        rows.append({"comparison": f"{a} - {b} [{mode}, L3, {g}]", "kind": f"group difference ({g})", "metric": m,
+                                     "value": pg[a][m] - pg[b][m], "ci_lo": lo, "ci_hi": hi})
     return pd.DataFrame(rows)
 
 

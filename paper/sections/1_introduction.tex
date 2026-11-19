@@ -3,36 +3,35 @@
 
 Running the strongest language model on every query is expensive, and most queries do not need it.
 A cascade router tries a cheap model first and moves up to a pricier one only when a confidence score says the cheap answer is probably wrong, as in LLM cascades~\citep{chen2023frugalgpt} and quality-aware routers~\citep{ding2024hybridllm}.
-The idea is simple and the possible savings are large, but the evidence so far is mixed.
+The possible savings are large, but the evidence so far is mixed.
 LLMRouterBench tests ten routing methods on more than 400K instances and finds that several recent routers, commercial ones included, do not reliably beat a simple baseline~\citep{li2026llmrouterbench}.
-Things look worst on hard queries. On queries that at most three of the benchmark's models get right, the two routers the authors report reach only $24.6\%$ and $23.2\%$ accuracy.
+Things look worst on hard queries: on queries that at most three of the benchmark's models get right, the two routers the authors report reach only $24.6\%$ and $23.2\%$ accuracy.
 These are the queries where routing should help most, since picking the right model matters most when few models succeed.
 
-The same study finds that swapping the embedding model of an embedding-based router, even for a 22.7M-parameter one, changes little~\citep{li2026llmrouterbench}.
-We take that as a hint that the weak part is not how the query is represented but how the router judges whether a model will get it right.
 The usual conclusion is that routers need better uncertainty estimates.
 That phrase hides two different things.
 \emph{Calibration} asks whether a score of $0.8$ means the answer is right about $80\%$ of the time.
 \emph{Discrimination} asks whether right answers get higher scores than wrong ones.
-A threshold router needs discrimination to have anything to work with, and needs calibration mainly to know where to set the threshold.
-A router with perfect calibration but no discrimination is useless. A router that ranks answers perfectly but is overconfident can be fixed by tuning the threshold or by rescaling one parameter~\citep{guo2017calibration}.
+A threshold router needs discrimination to have anything to work with, and needs calibration mainly to know where to set the threshold; an overconfident router that ranks well can be fixed by rescaling one parameter~\citep{guo2017calibration}.
 As far as we know, nobody has measured the two separately for routers.
 
 We do that with \jev, a hosted model from TypeSafe AI that returns probabilities over answer options you supply, and that TypeSafe describes as trained for calibrated decisions~\citep{typesafe2026docs}.
-If calibration is what limits cascade routing, a model built for calibration should help. If discrimination is the limit, it should not.
-We compare \jev\ with OpenAI's own decisions model, which has the same interface~\citep{openai2026decisions}, with a prompted LLM that states a probability, with a classifier trained on embeddings, and with a flat control.
+If calibration is what limits cascade routing, a model built for calibration should help; if discrimination is the limit, it should not.
+We compare \jev\ with OpenAI's decisions model \texttt{gpt-6-luna}, which has the same interface~\citep{openai2026decisions}, with the same model used as a chat model that states a probability, with a classifier trained on embeddings, and with two controls: a flat score and a classifier that sees only the dataset name.
 Each is tested in two settings: the router sees only the query, or it sees the query and the candidate model's answer.
 
 \paragraph{What we found.}
-Next to its same-interface control, \jev\ was not better calibrated, but it discriminated better.
-A single fitted number cut every router's calibration error without changing a single routing decision.
-No router, \jev\ included, beat the best single model or a random router on the cost-accuracy curve, and on hard queries the routers were close to chance, apart from the one trained on labeled data (and the Luna chat model once it saw the answer).
-Several of these results go against what we expected, and Section~\ref{sec:results} says which.
+On hard queries, general-purpose confidence is at chance, calibrated or not.
+Within a rung, \jev, the Decisions model and the Luna chat model do not rank a model's right answers above its wrong ones when they see only the query, and this holds on the hard queries that the ladder can actually solve, so it is not an artifact of a ladder with nothing to route between.
+Only the router trained on labeled in-domain data discriminates on hard queries, and the dataset-name control shows that most of that discrimination is knowing which benchmark a query comes from; within a benchmark the trained router keeps at most a small signal, though its routing curve sits above the control's.
+On regular queries the picture reverses: the general routers carry real per-query signal, especially once they see the answer, and the trained router carries almost none beyond the dataset.
+Calibration, by contrast, is not what is missing: \jev\ is no better calibrated than its same-interface control (it discriminates better), one fitted number cuts every router's calibration error, and with a single global threshold that cannot change a routing decision.
+No router beats the best single model on the overall cost-accuracy curve.
 
 \paragraph{Contributions.}
 \begin{itemize}
-  \item A way to measure calibration (ECE, Brier score, threshold transfer) and discrimination (AUROC, pooled and within rung) separately for routers, and to relate each to routing quality across router variants (Section~\ref{sec:setup}).
-  \item A cascade simulator with two cost rules that match what a deployment would pay: \emph{routing} (decide before running anything, pay only for the accepted model) and \emph{cascading} (run each model to read its answer, pay for all of them). The router's own cost is always included.
-  \item An evaluation built for hard queries: stratified oversampling to $\nSampleHard$ hard and $\nSampleRegular$ regular queries, a three-model headline ladder chosen by a fixed rule on training data plus a thirteen-model check, a flat control that tests the metrics, and temperature scaling as the cheap alternative to adopting a new model.
-  \item A reproducible release. Every model answer is precomputed, every router response is cached, and one command rebuilds every table and figure from the committed scores without API keys.
+  \item A measurement of calibration and discrimination for routers, kept separate, with discrimination measured within a rung and within a dataset so that differences between models or between benchmarks cannot pass for per-query signal (Section~\ref{sec:setup}).
+  \item A cascade simulator with two cost rules: \emph{routing} (decide before running anything, pay only for the accepted model) and \emph{cascading} (run each model to read its answer, pay for all of them), with the router's own cost always included.
+  \item An evaluation built for hard queries: stratified oversampling to $\nSampleHard$ hard and $\nSampleRegular$ regular queries, a subset that the ladder can solve, and controls (flat, dataset name, temperature scaling) that test what each signal adds.
+  \item A reproducible release: every model answer is precomputed, every router response is cached, and one command rebuilds every table and figure from the committed scores without API keys.
 \end{itemize}

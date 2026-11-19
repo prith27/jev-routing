@@ -121,3 +121,18 @@ def test_threshold_transfer(make_ladder):
     assert t["fixed_tau"] == 0.5
     assert t["tuned_acc_gap"] == pytest.approx(abs(t["tuned_test_acc"] - t["tuned_val_acc"]))
     assert t["tuned_val_acc"] >= 0
+
+
+def test_auroc_within_strata_matches_sklearn_and_removes_dataset_signal():
+    import numpy as np
+    from sklearn.metrics import roc_auc_score
+    from src.metrics import _fast_auroc, auroc_within_strata
+    rng = np.random.default_rng(0)
+    p, y = rng.random(200).round(1), rng.integers(0, 2, 200)        # rounding creates ties
+    assert abs(_fast_auroc(p, y) - roc_auc_score(y, p)) < 1e-12
+    # a score that is constant within each dataset carries no within-dataset signal, even if datasets differ in accuracy
+    ds = np.repeat(["a", "b"], 100)
+    C = np.column_stack([np.r_[rng.random(100) < 0.9, rng.random(100) < 0.1]]).astype(float)
+    P = np.where(ds == "a", 0.9, 0.1)[:, None]
+    assert auroc_within_strata(P, C, ds) == 0.5
+    assert roc_auc_score(C.ravel(), P.ravel()) > 0.8                # while pooled AUROC looks strong

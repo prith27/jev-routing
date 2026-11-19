@@ -1,6 +1,9 @@
 \section{Appendix}
 \label{sec:appendix}
 
+\subsection{Setup details}
+\input{sections/appendix_setup}
+
 \subsection{Prompts and questions}
 These are the exact texts used (generated from \texttt{src/prompts.py}). Phrasings were chosen per router and mode by the lowest validation Brier score in the pilot (Table~\ref{tab:sens}).
 \begin{small}
@@ -9,7 +12,7 @@ These are the exact texts used (generated from \texttt{src/prompts.py}). Phrasin
 
 \subsection{Prompt sensitivity (pilot)}
 The pilot used $100$ validation queries ($50$ hard, $50$ regular) on L3. A star marks the phrasing used in the full run. ``Distinct $p$'' counts different score values and ``saturated'' is the share of scores at the extremes ($\ge 0.9999$ or $\le 10^{-4}$). The \texttt{predicate} form of the Decisions model was run as an extra and not selected.
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \scriptsize
 \resizebox{\textwidth}{!}{\input{tables/appendix_sens}}
@@ -18,8 +21,9 @@ The pilot used $100$ validation queries ($50$ hard, $50$ regular) on L3. A star 
 \end{table}
 
 \subsection{Run-to-run noise (pilot)}
-Identical requests were repeated three times on $50$ queries. \jev\ varies a little, the Luna chat router a lot, and the Decisions model not at all.
-\begin{table}[h]
+\label{sec:noise}
+Identical requests were repeated three times on $50$ queries. \jev\ varies a little, the Luna chat router a lot, and the Decisions model not at all. This is why the Luna chat router's validation and test scores in the full run are the mean of three draws.
+\begin{table}[H]
 \centering
 \scriptsize
 \input{tables/appendix_noise}
@@ -28,7 +32,7 @@ Identical requests were repeated three times on $50$ queries. \jev\ varies a lit
 \end{table}
 
 \subsection{Main results with intervals}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \scriptsize
 \resizebox{\textwidth}{!}{\input{tables/appendix_maince}}
@@ -36,8 +40,18 @@ Identical requests were repeated three times on $50$ queries. \jev\ varies a lit
 \label{tab:maince}
 \end{table}
 
+\subsection{Hard queries with intervals}
+Table~\ref{tab:hardregci} (on its own page, rotated) repeats Table~\ref{tab:hardreg} with $95\%$ intervals.
+\begin{sidewaystable}
+\centering
+\footnotesize
+\resizebox{\textheight}{!}{\input{tables/appendix_hardreg_ci}}
+\caption{Table~\ref{tab:hardreg} with $95\%$ bootstrap intervals for the two AUROC columns (1,000 resamples of test queries). Generated from \texttt{results/tables/main\_L3.csv}.}
+\label{tab:hardregci}
+\end{sidewaystable}
+
 \subsection{Pooled AUROC and equal-mass ECE}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \scriptsize
 \input{tables/appendix_pooled}
@@ -46,7 +60,7 @@ Identical requests were repeated three times on $50$ queries. \jev\ varies a lit
 \end{table}
 
 \subsection{AUROC per rung}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \scriptsize
 \input{tables/appendix_perrung}
@@ -54,17 +68,33 @@ Identical requests were repeated three times on $50$ queries. \jev\ varies a lit
 \label{tab:perrung}
 \end{table}
 
-\subsection{L13 ladder}
-\begin{table}[h]
+\subsection{Cross-router correlations (RQ3)}
+\label{sec:corr}
+\input{sections/appendix_corr}
+
+\subsection{Temperature scaling and reliability}
+\begin{table}[H]
 \centering
 \scriptsize
-\resizebox{\textwidth}{!}{\input{tables/appendix_l13}}
-\caption{Thirteen-model ladder, test, all queries (Jev and the Decisions model only; $300$ bootstrap resamples). Generated from \texttt{results/tables/main\_L13.csv}.}
-\label{tab:l13}
+\resizebox{\textwidth}{!}{\input{tables/results_temp}}
+\caption{Temperature scaling (fitted on validation), L3, test, all queries. Generated from \texttt{results/tables/temperatures.csv} and \texttt{main\_L3.csv}.}
+\label{tab:temp}
 \end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../results/figures/fig3_reliability.pdf}
+\caption{Reliability diagrams for \jev, the Decisions model and Luna chat, raw and temperature-scaled (L3, test).}
+\label{fig:rel}
+\end{figure}
+
+\subsection{Threshold transfer}
+\input{sections/appendix_transfer}
+
+\subsection{L13 ladder}
+\input{sections/appendix_l13text}
 
 \subsection{Router cost on and off}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \scriptsize
 \input{tables/appendix_costonoff}
@@ -73,7 +103,7 @@ Identical requests were repeated three times on $50$ queries. \jev\ varies a lit
 \end{table}
 
 \subsection{Spend}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \scriptsize
 \input{tables/appendix_spend}
@@ -90,4 +120,5 @@ Identical requests were repeated three times on $50$ queries. \jev\ varies a lit
   \item A flat-signal control and temperature scaling were added, and a same-interface comparator (OpenAI's decisions model) was added once its API turned out to be available.
   \item The prompted-LLM router uses \texttt{gpt-6-luna}; the logprob router was dropped.
   \item The grader-verdict field in SimpleQA was withheld from routers after it was found in the pilot.
+  \item After feedback on a first draft, we added the dataset-ID control, the hard-and-solvable-on-L3 subset, within-dataset AUROC, and two extra draws of the Luna chat router on validation and test. None of these required changing any other router's scores.
 \end{itemize}

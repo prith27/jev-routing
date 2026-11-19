@@ -40,12 +40,11 @@ That asymmetry is what lets us ask which property a router is missing.
 
 \subsection{\jev}
 \label{sec:jev-background}
-\jev\ is a hosted ``System One'' model: instead of generating text, it receives a \emph{state} (here, a query or a query with an answer) and a set of questions, and returns a choice with probabilities over the labels supplied for each question~\citep{typesafe2026docs}.
+\jev\ is a hosted model that, instead of generating text, receives a \emph{state} (here, a query or a query with an answer) and a set of questions, and returns a choice with probabilities over the labels supplied for each question~\citep{typesafe2026docs}.
 It is available only as a hosted API (we call it through OpenRouter), so it cannot be fine-tuned.
-TypeSafe describes the model as trained for calibrated decisions, and press and blog coverage names the training method RLCD; we could not find a peer-reviewed paper or technical report describing that method, and the TypeSafe documentation pages we read do not mention it.
-We therefore treat ``\jev\ is well calibrated'' as a vendor claim to be tested, not a premise.
-OpenAI offers a model with the same interface, \texttt{gpt-6-luna} behind a Decisions API that returns typed answers with probabilities~\citep{openai2026decisions}; its documentation does not describe how those probabilities are calibrated.
-The one independent evaluation of \jev\ we found compares \jev\ with two LLMs on political-science annotation tasks and reports that its probabilities are better calibrated than one LLM's token probabilities but not consistently better than the other's when each question is asked once~\citep{denney2026jev}.
+TypeSafe describes it as trained for calibrated decisions; we found no technical report describing the training, so we treat ``\jev\ is well calibrated'' as a vendor claim to be tested.
+OpenAI offers a model with the same interface, \texttt{gpt-6-luna} behind a Decisions API that returns typed answers with probabilities~\citep{openai2026decisions}; its documentation does not say how those probabilities are calibrated.
+The one independent evaluation of \jev\ we found, on political-science annotation, reports better calibration than one LLM's token probabilities but not consistently better than another's~\citep{denney2026jev}.
 
 \subsection{Research questions and hypotheses}
 \label{sec:rqs}
@@ -60,8 +59,10 @@ We fixed these hypotheses in our design document before the full scoring run (a 
 \end{description}
 
 These correspond to five research questions: RQ1, is \jev\ better calibrated; RQ2, does it discriminate better; RQ3, which property predicts routing gain; RQ4, does seeing the answer change discrimination; RQ5, does a free fix match \jev.
-Every outcome is informative.
-If \jev\ is better calibrated but no more discriminative and routing barely improves, calibration alone does not repair cascades.
-If it is better on both and routing improves, a calibration-trained model discriminates without task-specific training.
-If temperature scaling matches it, one fitted parameter buys what a new model would.
-If neither property predicts routing, confidence quality is not the bottleneck, which rules out the leading explanation.
+
+\paragraph{An observation about RQ5.}
+H5 was written before we noticed how little room the design leaves for it.
+With one threshold shared by all rungs and swept over every value, any strictly increasing rescaling of the scores, temperature scaling included, leaves the set of reachable routing policies unchanged, so the cost-accuracy curve cannot move; and $\tau=0.5$ is a fixed point of temperature scaling, so even the untuned threshold gives the same decisions.
+Tuning a separate threshold per rung would not change this, since each rung's threshold absorbs a rescaling of that rung's scores.
+Calibration can only matter for routing when the threshold is read off the probabilities instead of tuned, for example accepting whenever $p\ge0.5$.
+We therefore report the effect of temperature scaling on the curve as a consequence of the design, not a finding, and use the fixed threshold $\tau=0.5$ as the empirical test of whether calibration matters (Section~\ref{sec:rq5}).

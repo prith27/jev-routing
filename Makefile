@@ -17,6 +17,8 @@ pilot:            ## 100-query pilot, 3 phrasings per router (needs keys)
 
 score:            ## full scoring run (needs keys; spends money, capped by config)
 	$(PY) scripts/03_score_all.py
+	$(PY) scripts/03b_score_trained.py
+	$(PY) scripts/03c_luna_repeats.py
 
 analyze:          ## regenerate every table and figure from results/scores (no keys)
 	$(PY) scripts/04_analyze.py

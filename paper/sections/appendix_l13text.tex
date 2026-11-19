@@ -1,0 +1,10 @@
+\label{sec:l13}
+With all thirteen models the picture is the same (\jev\ and the Decisions model only): within-rung AUROC \mWrJevQoLt{} and \mWrDecQoLt{} query-only, routing AUC \mRaucJevQoLt{} and \mRaucDecQoLt{} against \rRndAucAllQoLt{} for the random router and \rOrcAucAllQoLt{} for the oracle, and gain over Best Single \mGainJevQoLt{} and \mGainDecQoLt{}.
+The oracle's headroom is far larger here because some model among the thirteen solves every sampled query; the routers capture almost none of it.
+\begin{table}[H]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{\input{tables/appendix_l13}}
+\caption{Thirteen-model ladder, test, all queries (\jev\ and the Decisions model only, plus the controls; $300$ bootstrap resamples). Generated from \texttt{results/tables/main\_L13.csv}.}
+\label{tab:l13}
+\end{table}
