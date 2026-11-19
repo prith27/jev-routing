@@ -237,7 +237,7 @@ def run_task(key):
         for gname in ("all_raw", "hard"):
             pos = te if gname == "all_raw" else te[D["group"][te] == "hard"]
             for inc in (True, False):
-                r = mt.routing_metrics(P[pos], C[pos], cost[pos], mode, RC[pos], inc, None, include_unique=False, n_lambda=N_LAMBDA_BOOT)
+                r = mt.routing_metrics(P[pos], C[pos], cost[pos], mode, RC[pos], inc, None, include_unique=True, n_lambda=600)   # same grid as the main table
                 e7.append({"ladder": ladder, "mode": mode, "variant": v, "group": gname, "router_cost_included": inc, "curve_auc": r["curve_auc"],
                            "gain_over_best_single": r["gain_over_best_single"], "cost_savings_at_matched_acc": r["cost_savings_at_matched_acc"]})
     # per-rung AUROC (appendix), L3 only

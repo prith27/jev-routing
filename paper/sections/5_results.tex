@@ -42,7 +42,7 @@ Over all queries the dataset-ID control has the highest within-rung AUROC of any
 Over all queries no router beats Best Single on the cost-accuracy curve or rises clearly above a random router (Appendix Figure~\ref{fig:curves} and Table~\ref{tab:maince}).
 Query-only routing AUCs lie between \mRaucLunaQoV{} and \mRaucTrnQoV{}, against \rRndAucAllQo{} for random and \rOrcAucAllQo{} for the oracle, and no router gains more than \mGainTrnQoV{} accuracy over Best Single at or below its cost.
 In query+answer mode every router is worse than Best Single at its cost (\jev: \mGainJevQa{}), because a cascade pays for the models it runs first.
-The flat control behaves as it must (within-rung AUROC \mWrFlatQoV{}), including the router's own cost changes routing AUC by at most \rcMaxNonLuna{} (\rcMaxAll{} for Luna chat, which pays for three draws; Appendix Table~\ref{tab:costonoff}), and reweighting and the thirteen-model ladder give the same picture (Appendix~\ref{sec:l13}).
+The flat control behaves as it must (within-rung AUROC \mWrFlatQoV{}). Including the router's own cost changes routing AUC by at most \rcMaxNonLuna{} (\rcMaxAll{} for Luna chat, which pays for three draws; Appendix Table~\ref{tab:costonoff}), and reweighting and the thirteen-model ladder give the same picture (Appendix~\ref{sec:l13}).
 
 \subsection{Calibration and discrimination (RQ1--RQ4)}
 \textbf{RQ1.} Query-only, \jev\ is much better calibrated than Luna chat (ECE \mEceJevQo{} against \mEceLunaQo{}) but not than the same-interface Decisions model (difference \dJevDecEceQo{}); with the answer all three are poorly calibrated (\mEceJevQa{}, \mEceDecQa{}, \mEceLunaQa{}), and the label-fitted trained router and dataset-ID control are far better (\mEceTrnQoV{}, \mEceDsetQoV{}).
