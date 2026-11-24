@@ -20,6 +20,7 @@ All numbers, intervals and caveats are in the paper (`paper/main.pdf`) and are g
 On hard queries (left) the general-purpose routers sit near chance (0.5); only the trained router and the dataset-ID control are above it. Overall cost-accuracy curves: [`results/figures/fig2_cost_accuracy_L3.png`](results/figures/fig2_cost_accuracy_L3.png).
 
 ## Links
+- **Live demo:** https://jev-routing-demo-dun.vercel.app (built from `demo/` with data from `scripts/05_export_demo.py`)
 - Paper: [`paper/main.pdf`](paper/main.pdf)
 - Design document: [`docs/hld.md`](docs/hld.md)
 
@@ -31,6 +32,8 @@ make analyze   # tables + figures from committed scores (no API keys)
 make test
 make paper    # rebuild paper/main.pdf (needs tectonic)
 ```
+
+**Demo:** `python scripts/05_export_demo.py` writes `demo/public/data.json` (and checks it against the paper's numbers); then `cd demo && npm ci && npm run dev`.
 
 ## Reproduce without API keys
 `results/scores/` holds the committed score tables. `make analyze` regenerates every table and figure from them.
