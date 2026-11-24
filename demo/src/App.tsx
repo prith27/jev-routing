@@ -17,7 +17,7 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="site-header">
         <div className="wrap">
-          <p className="kicker">Paper demo</p>
+          <p className="kicker">Interactive paper demo</p>
           <h1>Jev as a Routing Signal: Calibration vs. Discrimination in Cascade Routing on Hard Queries</h1>
           <p className="authors">Prithvi Seshadri and Keshav Balaji, University of Pennsylvania</p>
           <p className="summary">On hard questions, general AI confidence is a coin flip, calibrated or not.</p>
@@ -25,9 +25,9 @@ export default function App() {
       </header>
       <nav className="topnav" aria-label="Sections">
         <div className="wrap">
-          <a href="#tell">Can the router tell?</a>
-          <a href="#climb">Watch a question climb</a>
-          <a href="#idea">The idea in 30 seconds</a>
+          <a href="#how">How it works</a>
+          <a href="#tell">Can it tell?</a>
+          <a href="#idea">Two kinds of confidence</a>
         </div>
       </nav>
       <main id="main" className="wrap">
@@ -35,8 +35,8 @@ export default function App() {
         {!data && !err && <p className="loading">Loading the test-set scores...</p>}
         {data && (
           <>
-            <CanTell data={data} />
             <Climb data={data} />
+            <CanTell data={data} />
           </>
         )}
         <Toy />

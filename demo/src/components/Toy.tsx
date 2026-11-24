@@ -5,9 +5,9 @@ import { ThresholdSlider } from "./Controls";
 
 // Table 1 of the paper: two right (R) and two wrong (W) answers per router.
 const TOYS = [
-  { name: "A. Flat", scores: [0.5, 0.5, 0.5, 0.5], calibrated: "Yes", note: "Calibrated, but it cannot tell right from wrong. No threshold helps." },
-  { name: "B. Overconfident", scores: [0.99, 0.98, 0.95, 0.94], calibrated: "No", note: "Ranks perfectly, but its numbers are not probabilities. It only works at a threshold near 0.965." },
-  { name: "C. Good", scores: [0.95, 0.9, 0.2, 0.3], calibrated: "Roughly", note: "Ranks perfectly and its numbers are honest. It works near 0.5." },
+  { name: "A. Flat", scores: [0.5, 0.5, 0.5, 0.5], calibrated: "Yes", note: "Honest numbers, no ranking. Useless." },
+  { name: "B. Overconfident", scores: [0.99, 0.98, 0.95, 0.94], calibrated: "No", note: "Perfect ranking, wrong numbers. Works only if you tune the line to 0.965." },
+  { name: "C. Good", scores: [0.95, 0.9, 0.2, 0.3], calibrated: "Roughly", note: "Perfect ranking, honest numbers. Works at 0.5." },
 ];
 const RIGHT = [1, 1, 0, 0];
 
@@ -46,13 +46,16 @@ export function Toy() {
   const [tau, setTau] = useState(0.5);
   return (
     <section id="idea" className="section" aria-labelledby="idea-h">
-      <h2 id="idea-h">3. The idea in 30 seconds</h2>
+      <h2 id="idea-h">3. Two kinds of confidence</h2>
       <p className="lede">
-        Two different things hide inside "confidence". <strong>Calibration</strong>: does a score of 0.8 mean right 80% of the
-        time? <strong>Discrimination</strong>: do right answers get higher scores than wrong ones? A router needs discrimination
-        first. Each toy router below scores two right answers (<span className="inline-right">circles</span>) and two wrong
-        answers (<span className="inline-wrong">crosses</span>). Answers at or above the line ship; the rest escalate.
+        <strong>Ranking</strong>: are right answers scored above wrong ones? <strong>Calibration</strong>: does 0.8 mean right 80% of the time?
+        Ranking is what a router needs. On hard questions, that is what goes missing.
       </p>
+      <div className="legend" aria-hidden="true">
+        <span><span className="toy-key right" /> Right answer</span>
+        <span><span className="toy-key wrong">{"\u2717"}</span> Wrong answer</span>
+        <span className="legend-note">At or above the line ships, below moves up</span>
+      </div>
       <ThresholdSlider id="tau-toy" value={tau} onChange={setTau} />
       <div className="toy-grid">
         {TOYS.map((t) => {
@@ -65,7 +68,7 @@ export function Toy() {
               <dl className="toy-stats">
                 <div><dt>Bad answers shipped</dt><dd className={shippedBad ? "bad" : "good"}>{shippedBad}</dd></div>
                 <div><dt>Wasted escalations</dt><dd className={wasted ? "bad" : "good"}>{wasted}</dd></div>
-                <div><dt>AUROC</dt><dd>{auroc(t.scores, RIGHT).toFixed(1)}</dd></div>
+                <div><dt>Ranking (AUROC)</dt><dd>{auroc(t.scores, RIGHT).toFixed(1)}</dd></div>
                 <div><dt>Calibrated?</dt><dd>{t.calibrated}</dd></div>
               </dl>
               <p className="small">{t.note}</p>
@@ -73,7 +76,7 @@ export function Toy() {
           );
         })}
       </div>
-      <p className="small">Constructed example from Table 1 of the paper, not a result.</p>
+      <p className="small">Made-up example (Table 1 of the paper), not a result.</p>
     </section>
   );
 }
