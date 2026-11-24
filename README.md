@@ -4,6 +4,8 @@
 
 Prithvi Seshadri and Keshav Balaji, University of Pennsylvania
 
+**[Try the interactive demo](https://jev-routing-demo-dun.vercel.app)** · [Paper (PDF)](paper/main.pdf) · [Slides (PDF)](slides/deck.pdf)
+
 Cascade routers try a cheap model first and escalate when a confidence score says the answer is probably wrong. We separate two properties of that score, calibration and discrimination, using Jev (a decision model its vendor describes as trained for calibration) as a natural experiment, on 2,000 queries from seven benchmarks with precomputed answers from 13 models.
 
 ## Main findings (test set, L3 ladder)
@@ -22,6 +24,7 @@ On hard queries (left) the general-purpose routers sit near chance (0.5); only t
 ## Links
 - **Live demo:** https://jev-routing-demo-dun.vercel.app (built from `demo/` with data from `scripts/05_export_demo.py`)
 - Paper: [`paper/main.pdf`](paper/main.pdf)
+- Slides: [`slides/deck.pdf`](slides/deck.pdf) and [`slides/deck.pptx`](slides/deck.pptx), built by `slides/build/`
 - Design document: [`docs/hld.md`](docs/hld.md)
 
 ## Quickstart
