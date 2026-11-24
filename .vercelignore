@@ -1,0 +1,6 @@
+# Only the demo is deployed to Vercel
+/*
+!/demo
+!/vercel.json
+/demo/node_modules
+/demo/dist

@@ -18,3 +18,7 @@ paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+# demo build output and dependencies
+demo/node_modules/
+demo/dist/
+.vercel/

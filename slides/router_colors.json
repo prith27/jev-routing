@@ -1,0 +1,35 @@
+{
+  "_note": "Router palette shared by the demo, the paper figures and the slides (Okabe-Ito, colorblind-safe). Source of truth: demo/src/routerColors.json; copied to slides/router_colors.json by scripts/05_export_demo.py.",
+  "routers": {
+    "jev": {
+      "name": "Jev",
+      "color": "#D55E00"
+    },
+    "openai_decisions": {
+      "name": "Luna (Decisions)",
+      "color": "#0072B2"
+    },
+    "luna_stated": {
+      "name": "Luna (chat)",
+      "color": "#009E73"
+    },
+    "trained": {
+      "name": "Trained",
+      "color": "#CC79A7"
+    },
+    "dataset_id": {
+      "name": "Dataset ID only",
+      "color": "#E69F00"
+    }
+  },
+  "outcomes": {
+    "right": {
+      "name": "Right answer",
+      "color": "#1B7F3B"
+    },
+    "wrong": {
+      "name": "Wrong answer",
+      "color": "#C0262D"
+    }
+  }
+}
