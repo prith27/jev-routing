@@ -1,0 +1,11 @@
+{
+  "name": "jev-routing-deck",
+  "private": true,
+  "scripts": {
+    "build": "node build_deck.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0",
+    "qrcode": "^1.5.4"
+  }
+}

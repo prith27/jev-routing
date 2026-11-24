@@ -23,3 +23,4 @@ demo/node_modules/
 demo/dist/
 .vercel/
 .env.local
+slides/build/node_modules/
