@@ -9,7 +9,7 @@ const QRCode = require("qrcode");
 // ---- change these if needed
 const DEMO_URL = "https://jev-routing-demo-dun.vercel.app";
 const REPO_URL = "https://github.com/prith27/jev-routing";
-const COURSE = "Course name";
+const COURSE = "CIS 7000 Multi-Modal AI";
 const APPLY_THEME = process.env.PPTX_APPLY_THEME; // optional path to the pptx skill's apply_theme.js
 
 const ROOT = path.resolve(__dirname, "..", "..");
