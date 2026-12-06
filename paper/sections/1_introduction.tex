@@ -1,28 +1,17 @@
 \section{Introduction}
 \label{sec:intro}
+Most queries do not need the strongest model, so a cascade tries a cheap one first and moves up only when a confidence score doubts the answer~\citep{chen2023frugalgpt,ding2024hybridllm}.
+It works less often than it should.
+LLMRouterBench finds that several recent routers do not reliably beat a simple baseline, and on queries that at most three of its models get right, the two routers it reports reach only $24.6\%$ and $23.2\%$ accuracy~\citep{li2026llmrouterbench}.
 
-Running the strongest language model on every query is expensive, and most queries do not need it.
-A cascade router tries a cheap model first and escalates only when a confidence score says the cheap answer is probably wrong~\citep{chen2023frugalgpt,ding2024hybridllm}.
-The evidence that this works is mixed: LLMRouterBench finds that several recent routers do not reliably beat a simple baseline, and that on queries at most three of its models get right the two routers it reports reach only $24.6\%$ and $23.2\%$ accuracy~\citep{li2026llmrouterbench}.
-These hard queries are where routing should help most.
-
-The usual diagnosis is that routers need better uncertainty, but that phrase hides two things.
+The usual diagnosis is that routers need better uncertainty.
+We think that phrase mixes up two things.
 \emph{Calibration} asks whether a score of $0.8$ means right $80\%$ of the time; \emph{discrimination} asks whether right answers score higher than wrong ones.
-A threshold router needs discrimination to have anything to work with, and calibration mainly to know where to set the threshold.
-As far as we know, nobody has measured the two separately for routers.
+A threshold router cannot work without discrimination, while poor calibration only means the threshold has to be tuned.
+We could not find a study that measures the two separately for routers.
 
-We do so with \jev, a hosted decision model that TypeSafe AI describes as trained for calibration~\citep{typesafe2026docs}: if calibration limits routing, it should help.
-We compare it with OpenAI's \texttt{gpt-6-luna} behind the same decisions interface~\citep{openai2026decisions} and as a chat model stating a probability, with a trained embedding classifier, and with controls, in two settings: the router sees only the query, or the query and the candidate model's answer.
-
-\paragraph{What we found.}
-On hard queries, general-purpose confidence is at chance, calibrated or not: within a rung when the router sees only the query, and within a benchmark even when it sees the answer, including on the hard queries the ladder can solve.
-Only the router trained on labeled in-domain data discriminates there, and a control that sees only the dataset name does as well, so most of that skill is knowing the benchmark.
-On regular queries the general routers do carry per-query signal, even within a benchmark.
-Calibration is not what is missing: \jev\ is no better calibrated than its same-interface control (it discriminates better), one fitted temperature cuts every router's calibration error, and with a global threshold that cannot change a routing decision.
-No router beats the best single model on the overall cost-accuracy curve.
-
-\paragraph{Contributions.}
-(1) A measurement of calibration and discrimination for routers, with discrimination measured within a rung and within a dataset so that model or benchmark identity cannot pass for per-query signal.
-(2) A cascade simulator with routing and cascading cost rules that always includes the router's own cost.
-(3) An evaluation built for hard queries, with a ladder-solvable subset and flat, dataset-ID and temperature-scaling controls.
-(4) A release that rebuilds every table and figure from cached scores without API keys.
+\jev, a hosted model from TypeSafe AI, gives us a natural test: it is sold as trained for calibrated decisions~\citep{typesafe2026docs}, so if calibration were the bottleneck it should help.
+We find that it does not, and the reason is more useful than the result.
+On hard queries the general-purpose routers we tried, \jev\ included, are at chance, and the one router that does better mostly learned which benchmark a query came from.
+Our contributions are a way to measure calibration and discrimination for routers within a rung and within a dataset, a cascade simulator with routing and cascading cost rules that charges the router's own cost, and an evaluation built around hard queries with flat, dataset-ID and temperature-scaling controls.
+Code, cached scores and an interactive demo are released.

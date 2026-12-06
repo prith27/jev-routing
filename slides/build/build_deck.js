@@ -437,12 +437,12 @@ async function qr(url) {
   txt(s, "total API spend for the whole project", { x: 0.7, y: 3.65, w: 6, h: 0.5, fontSize: 22, color: "374151" });
   txt(s, `${N.spend_calls.toLocaleString("en-US")}`, { x: 7.0, y: 2.0, w: 5.6, h: 1.6, fontSize: 96, bold: true });
   txt(s, "logged API calls, including pilots", { x: 7.0, y: 3.65, w: 5.6, h: 0.5, fontSize: 22, color: "374151" });
-  txt(s, "Jev cost as reported by the provider; OpenAI cost from tokens times list price (paper Table 16).", { x: 0.7, y: 5.3, w: 11.9, h: 0.8, fontSize: 18, color: MUTED });
+  txt(s, "Jev cost as reported by the provider; OpenAI cost from tokens times list price (paper appendix, Table 15).", { x: 0.7, y: 5.3, w: 11.9, h: 0.8, fontSize: 18, color: MUTED });
   s.addNotes(`Backup. The whole project cost about ${N.spend_usd.toFixed(2)} dollars across roughly ${Math.round(N.spend_calls / 1000)} thousand logged calls, because every model answer was precomputed and only the routers were called.`);
 
   // B7 limitations
   s = addSlide("TITLE_ONLY", "Backup");
-  T(s, "B7. Limitations (paper Section 7)");
+  T(s, "B7. Limitations");
   const lim = [
     "Simulated from recorded outputs and costs, not deployed.",
     "Hard is defined from the outcomes we evaluate; HLE and SimpleQA dominate; 301 hard test queries.",
@@ -454,7 +454,7 @@ async function qr(url) {
     "L13 covers two routers; cross-router correlations rest on few points.",
   ];
   txt(s, lim.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < lim.length - 1 } })), { x: 0.7, y: 1.5, w: 11.9, h: 5.2, fontSize: 19, paraSpaceAfter: 8 });
-  s.addNotes("Backup. The full list of limitations from Section 7 of the paper.");
+  s.addNotes("Backup. The main limitations, summarized in Section 5 of the paper.");
 
   const out = path.join(ROOT, "slides", "deck.pptx");
   await pres.writeFile({ fileName: out });

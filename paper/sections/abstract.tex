@@ -1,10 +1,7 @@
 \begin{abstract}
-Cascade routers send a query to a cheap model first and escalate when a confidence score says its answer is probably wrong.
-Recent benchmarks find they often fail to beat simple baselines, most of all on hard queries.
-We ask which part of ``uncertainty'' is missing: calibration (do scores mean what they say) or discrimination (are right answers scored above wrong ones).
-We compare \jev, a decision model its vendor describes as trained for calibration, with OpenAI's \texttt{gpt-6-luna} behind the same decisions interface and as a chat model stating a probability, a trained embedding classifier, and controls, on \nSample{} queries from seven benchmarks with precomputed answers from thirteen models.
-On the queries where routing matters most, general-purpose confidence is at chance, calibrated or not: on hard queries, including those the ladder can actually solve, no general-purpose router ranks a model's right answers above its wrong ones in query-only mode.
-Only labeled in-domain data helps, and much of that help is knowing the benchmark: a control that sees nothing but the dataset name discriminates as well as the trained classifier, whose remaining within-dataset signal is small and uncertain.
-Calibration is not the bottleneck. \jev\ is no better calibrated than its same-interface control, though it discriminates better; one fitted temperature cuts every router's calibration error; and with one global threshold no rescaling can change a routing decision.
-Overall, no router beats the best single model on the cost-accuracy curve.
+Cascade routers try a cheap model first and escalate when a confidence score says the answer is probably wrong, yet benchmarks find they often fail to beat a single strong model, especially on hard queries.
+We split ``confidence'' into calibration (do scores mean what they say) and discrimination (are right answers scored above wrong ones), and test \jev, a decision model its vendor describes as trained for calibration, against OpenAI's \texttt{gpt-6-luna} (behind the same decisions interface and as a chat model), a trained embedding classifier and two controls, on \nSample{} queries with recorded answers from thirteen models.
+On hard queries, none of the general-purpose routers ranks right answers above wrong ones when it sees only the query, even on hard queries the ladder can solve.
+Labeled data helps there, but mostly by recognizing the benchmark: a classifier that sees only the dataset name does as well.
+Calibration is not what is missing. \jev\ is no better calibrated than its same-interface control, one fitted temperature cuts every router's calibration error without moving the routing curve, and no router beats the best single model.
 \end{abstract}

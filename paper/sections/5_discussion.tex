@@ -1,0 +1,15 @@
+\section{Discussion and conclusion}
+\label{sec:discussion}
+\label{sec:limitations}
+\label{sec:conclusion}
+A general-purpose router reads a query, or a query and an answer, without ever learning which queries get solved.
+That is enough on regular queries and not on hard ones, and better calibration cannot supply a ranking that is not there.
+What labels add on hard queries is mostly the benchmark, so the baseline to beat before adopting a confidence model is cheap: a per-task acceptance rate learned from a few hundred labeled queries.
+We would also ask router evaluations to report discrimination within a rung and within a dataset, results on hard queries the ladder can solve, and the router's own cost.
+
+The study has clear limits.
+Routing is simulated from recorded outputs; hard is defined from the outcomes we evaluate, and HLE and SimpleQA supply most hard queries, so the \nTestHard{} hard test queries give wide intervals.
+\jev\ and Luna Decisions were scored once per request, both Luna routers judge answers from OpenAI models, and the trained and dataset-ID routers are trained and tested on the same seven datasets.
+
+On the queries where routing matters most, general-purpose confidence is a coin flip, calibrated or not.
+The fix is not a better-calibrated general model but cheap, task-specific signal and evaluations that control for model and benchmark identity.

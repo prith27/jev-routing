@@ -3,7 +3,7 @@ import { RIGHT_COLOR, WRONG_COLOR } from "../constants";
 import { auroc } from "../stats";
 import { ThresholdSlider } from "./Controls";
 
-// Table 1 of the paper: two right (R) and two wrong (W) answers per router.
+// Constructed example: two right (R) and two wrong (W) answers per router.
 const TOYS = [
   { name: "A. Flat", scores: [0.5, 0.5, 0.5, 0.5], calibrated: "Yes", note: "Honest numbers, no ranking. Useless." },
   { name: "B. Overconfident", scores: [0.99, 0.98, 0.95, 0.94], calibrated: "No", note: "Perfect ranking, wrong numbers. Works only if you tune the line to 0.965." },
@@ -76,7 +76,7 @@ export function Toy() {
           );
         })}
       </div>
-      <p className="small">Made-up example (Table 1 of the paper), not a result.</p>
+      <p className="small">Made-up example, not a result.</p>
     </section>
   );
 }

@@ -24,3 +24,5 @@ demo/dist/
 .vercel/
 .env.local
 slides/build/node_modules/
+# local copy of the 8-page paper, kept off GitHub
+paper_original_8page/
