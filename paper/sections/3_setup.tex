@@ -2,24 +2,33 @@
 \label{sec:setup}
 \label{sec:data}
 \paragraph{Data.}
-We use the LLMRouterBench release~\citep{li2026llmrouterbench}, which records each model's answer, cost and binary correctness, so routing is simulated without running any model.
-We keep thirteen models and seven datasets (AIME, LiveMathBench, LiveCodeBench, GPQA, HLE, MMLU-Pro, SimpleQA).
-A query is \emph{hard} if one or two of the thirteen models answer it, \emph{regular} if three or more do; queries no model solves are dropped.
-We sample $\nSampleHard$ hard and $\nSampleRegular$ regular queries and split them $50/20/30$ into train, validation and test, stratified by dataset and difficulty.
-Because hard is defined over all thirteen models, we also report the \nTestHardSolv{} hard test queries that some rung of our ladder answers correctly.
-In SimpleQA the release's prediction field holds the grader's verdict, so routers never see it; details are in Appendix~\ref{sec:setupdetails}.
+We use the LLMRouterBench release~\citep{li2026llmrouterbench}, which records each model's answer, cost and $0/1$ correctness, so routing is simulated without running any model.
+We keep thirteen models and seven datasets (AIME, LiveMathBench, LiveCodeBench, GPQA, HLE, MMLU-Pro, SimpleQA), leaving out benchmarks whose outputs are patches, agent traces or preference judgments.
+In SimpleQA the field meant for the parsed answer holds the grader's verdict, so routers never see it.
+A query is \emph{hard} if one or two of the thirteen models solve it and \emph{regular} if three or more do; the \nUnsolvable{} queries nobody solves are dropped.
+Hard queries are only $\natHardPct\%$ of the rest, so we sample $\nSampleHard$ of each kind and split $50/20/30$ into train, validation and test, stratified by dataset and difficulty.
+HLE and SimpleQA supply most hard queries.
+Train fits the trained router and picks the ladder, validation sets prompts, temperatures and thresholds, and test gives every reported number.
+Since hard is defined over all thirteen models, we also report the \nTestHardSolv{} hard test queries that some rung of our ladder answers correctly.
 
 \paragraph{Ladder and cost.}
-The ladder (L3), picked on train by a fixed rule, is \lcheap, \lmid\ and \lstrong, the best single model; the top rung costs about $\lcostRatio\times$ the cheapest.
+The ladder, chosen on train by a fixed rule, is \lcheap, \lmid\ and \lstrong, the best single model, which costs about $\lcostRatio\times$ the cheap one.
 In \emph{query-only} mode the router sees the question and decides before anything runs, so only the accepted model is paid for.
-In \emph{query+answer} mode it reads each model's answer, so every model up to the accepted one is paid for.
-The router's own cost is added in both.
+In \emph{query+answer} mode it reads each answer, so every model up to the accepted one is paid for.
+With $c_{qk}$ the cost of rung $k$, $r_{qk}$ the router's cost of scoring it and $a$ the accepted rung,
+\begin{equation}
+\mathrm{cost}_{\text{QO}}=c_{q,a}+\textstyle\sum_{k\le\min(a,K-1)} r_{qk},\qquad
+\mathrm{cost}_{\text{QA}}=\textstyle\sum_{k\le a} c_{qk}+\sum_{k\le\min(a,K-1)} r_{qk}.
+\end{equation}
 
 \paragraph{Routers.}
-\jev\ and Luna Decisions get the same yes/no question for each rung; Luna chat (the same OpenAI model as a chat model with low reasoning effort) states a probability, averaged over three draws because it is noisy; the trained router fits one logistic regression per rung on embeddings.
+\jev\ and Luna Decisions (\texttt{gpt-6-luna} behind OpenAI's Decisions API) get the same yes/no question per rung, so they differ only in the model.
+Luna chat is the same OpenAI model as a chat assistant asked for a probability; it is noisy from call to call, so we average three calls and pay for all three.
+The trained router fits a logistic regression per rung on text embeddings.
 The controls are a flat score (each rung's train accuracy), a \emph{dataset-ID} classifier that sees only the benchmark name, and temperature scaling fitted on validation.
 
 \paragraph{Metrics.}
-AUROC pooled over rungs rewards separating strong models from weak ones, so we report it \emph{within each rung}, averaged; since benchmarks differ sharply in difficulty, we also report it within each (dataset, rung) cell, where the dataset-ID control scores exactly $0.5$.
-The routing AUC is the area under the best accuracy reachable at each normalized cost.
-Intervals come from $1{,}000$ bootstrap resamples of the \nTest{} test queries (\nTestHard{} hard).
+AUROC pooled over rungs rewards a score that only separates strong models from weak ones, so we compute it \emph{within each rung} and average.
+Benchmarks also differ a lot in difficulty, so we also compute it within each (dataset, rung) cell, where the dataset-ID control scores exactly $0.5$.
+The routing AUC is the area under the best accuracy reachable at each normalized cost, compared with the best single model, a random router and an oracle.
+Intervals are $95\%$ bootstrap intervals over the \nTest{} test queries.

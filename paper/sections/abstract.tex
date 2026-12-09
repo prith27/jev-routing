@@ -1,7 +1,8 @@
 \begin{abstract}
-Cascade routers try a cheap model first and escalate when a confidence score says the answer is probably wrong, yet benchmarks find they often fail to beat a single strong model, especially on hard queries.
-We split ``confidence'' into calibration (do scores mean what they say) and discrimination (are right answers scored above wrong ones), and test \jev, a decision model its vendor describes as trained for calibration, against OpenAI's \texttt{gpt-6-luna} (behind the same decisions interface and as a chat model), a trained embedding classifier and two controls, on \nSample{} queries with recorded answers from thirteen models.
-On hard queries, none of the general-purpose routers ranks right answers above wrong ones when it sees only the query, even on hard queries the ladder can solve.
-Labeled data helps there, but mostly by recognizing the benchmark: a classifier that sees only the dataset name does as well.
-Calibration is not what is missing. \jev\ is no better calibrated than its same-interface control, one fitted temperature cuts every router's calibration error without moving the routing curve, and no router beats the best single model.
+Cascade routers try a cheap language model first and pay for a stronger one only when a confidence score doubts the cheap answer, yet they often fail to beat the best single model, especially on hard queries.
+We ask which part of confidence is missing: calibration (do the scores mean what they say) or discrimination (are right answers scored above wrong ones).
+We test \jev, a decision model sold as trained for calibration, against OpenAI's \texttt{gpt-6-luna} in two forms, a trained classifier and three controls, on \nSample{} queries with recorded answers from thirteen models.
+On hard queries no general-purpose router ranks right answers above wrong ones from the query alone, even when the ladder could solve the query.
+The trained classifier does better, but a classifier that only knows the dataset name does about as well.
+Calibration is not the bottleneck: one fitted temperature fixes much of it without moving any router's cost-accuracy curve.
 \end{abstract}

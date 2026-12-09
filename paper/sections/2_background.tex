@@ -1,16 +1,40 @@
 \section{Background and related work}
 \label{sec:background}
 A \emph{ladder} orders $K$ models from cheapest to most expensive.
-For query $q$ and rung $k$ a router outputs $p_{qk}$, its estimate that model $k$ is right; the cascade accepts the first rung with $p_{qk}\ge\tau$ (the top rung always accepts), and sweeping $\tau$ traces a cost-accuracy curve.
-Calibration is measured with ECE, discrimination with AUROC, which depends only on how scores are ranked.
-\emph{Temperature scaling}, $p\mapsto\sigma(\mathrm{logit}(p)/T)$ with $T$ fitted on held-out data~\citep{guo2017calibration}, is monotone, so it can repair calibration but cannot change AUROC.
+For query $q$ and rung $k$ a router outputs $p_{qk}$, its estimate that model $k$ is right.
+The cascade accepts the first rung with $p_{qk}\ge\tau$, the top rung always answers, and sweeping $\tau$ traces accuracy against cost.
+We measure calibration with expected calibration error (ECE) and discrimination with AUROC, where $0.5$ is a coin flip.
+Table~\ref{tab:abc} shows the two are independent.
+Temperature scaling, $p\mapsto\sigma(\mathrm{logit}(p)/T)$ with $T$ fitted on held-out data~\citep{guo2017calibration}, is monotone, so it can fix calibration but never changes AUROC.
 
-\jev\ takes a state (a query, or a query and an answer) plus questions with labeled options and returns probabilities over the options~\citep{typesafe2026docs}.
-We found no technical report on its training, so we treat the calibration claim as something to test; the one independent study we know of reports mixed calibration results against LLMs~\citep{denney2026jev}.
-OpenAI's \texttt{gpt-6-luna} offers the same interface through a Decisions API~\citep{openai2026decisions}, which gives a like-for-like control.
-Router benchmarks~\citep{hu2024routerbench,li2026llmrouterbench} and learned routers~\citep{ong2024routellm,ding2024hybridllm} compare methods but do not separate the two properties; work on LLM confidence shows verbalized probabilities carry signal but tend to be overconfident~\citep{kadavath2022know,tian2023justask,xiong2024can}.
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Router & Scores (R, R, W, W) & Calibrated? & AUROC & Outcome \\
+\midrule
+A (flat) & $0.5,\,0.5,\,0.5,\,0.5$ & yes & $0.5$ & no threshold helps \\
+B (overconfident) & $0.99,\,0.98,\,0.95,\,0.94$ & no & $1.0$ & works only at $\tau=0.965$ \\
+C (good) & $0.95,\,0.90,\,0.20,\,0.30$ & roughly & $1.0$ & works near $\tau=0.5$ \\
+\bottomrule
+\end{tabular}
+\caption{A made-up example with two right (R) and two wrong (W) answers per router.}
+\label{tab:abc}
+\end{table}
+
+\jev\ takes a state, here a query or a query plus an answer, and questions with labeled options, and returns a probability for each option~\citep{typesafe2026docs}.
+It is hosted only and cannot be fine-tuned, and we found no technical report on its training, so we treat its calibration as a claim to check.
+The one independent study we know of reports mixed calibration results against LLMs~\citep{denney2026jev}.
+OpenAI's \texttt{gpt-6-luna} has the same kind of interface through a Decisions API~\citep{openai2026decisions}, which gives a like-for-like control.
+
+Earlier work builds routers, from learned cascades~\citep{chen2023frugalgpt} to difficulty-based~\citep{ding2024hybridllm} and preference-trained routers~\citep{ong2024routellm}, and compares them on recorded outputs~\citep{hu2024routerbench,li2026llmrouterbench}.
+None of it separates calibration from discrimination.
+Language models can judge their own answers to a degree~\citep{kadavath2022know}, verbalized probabilities can beat token probabilities on calibration~\citep{tian2023justask}, and models stay overconfident when asked for a number~\citep{xiong2024can}.
+LLM judges can also favor their own outputs~\citep{panickssery2024selfpref}.
 
 \label{sec:rqs}
-Before the full run we expected \jev\ to be better calibrated (H1) but not more discriminative from the query alone (H2), discrimination rather than calibration to predict routing gains (H3), seeing the answer to matter more than calibration training (H4), and temperature scaling to recover most of \jev's calibration edge for an LLM router (H5).
-One remark on H5: with a single threshold swept over all values, any increasing rescaling leaves the set of reachable policies, and so the curve, unchanged, and $\tau=0.5$ is a fixed point of temperature scaling.
+We expected \jev\ to be better calibrated (H1) but not more discriminative from the query alone (H2), discrimination rather than calibration to predict routing gains (H3), the answer to matter more than calibration training (H4), and temperature scaling to recover most of \jev's calibration edge (H5).
+H5 turned out to have a catch.
+With one threshold swept over all values, any increasing rescaling of the scores leaves the reachable routing policies unchanged, and $\tau=0.5$ is a fixed point of temperature scaling.
 Calibration can only matter when the threshold is read off the probabilities, so we test it at a fixed $\tau=0.5$.
