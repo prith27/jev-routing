@@ -1,18 +1,20 @@
 \section{Discussion and limitations}
 \label{sec:discussion}
 \label{sec:limitations}
-A general-purpose router reads a question, and sometimes an answer, without ever learning which questions tend to be solved.
-That is enough on regular queries and not on hard ones, and better calibration cannot sharpen a ranking that does not exist.
-What labels add on hard queries is mostly the benchmark, so a team should try a cheap per-task acceptance rate, learned from a few hundred labeled examples, before paying for a confidence model.
-We would also ask router evaluations to report discrimination within a rung and within a dataset, include a dataset-only control, and charge the router's own cost.
-\jev's edge over its like-for-like control is in ranking, not calibration, and we cannot say what causes it.
+A general-purpose router evaluates a prompt (and optionally a candidate answer) without task-specific feedback about which models succeed on which inputs.
+While that signal is informative on regular queries, it breaks down on hard ones, and improving calibration cannot create ranking signal where none exists.
+Because most of the supervised router's gain on hard queries comes from benchmark identity, a practical first baseline for deployed systems is a simple per-task acceptance rate estimated from a few hundred labeled examples before investing in a dedicated confidence model.
+For future router benchmarks, our results point to three reporting practices: measure discrimination within each rung and within each dataset, include a dataset-only baseline, and account for the router's own inference cost.
+Finally, \jev's advantage over Luna Decisions appears in ranking rather than calibration, though without access to its training details we cannot determine the underlying cause.
 
-Our results come from simulation over recorded outputs.
-Hard is defined from the outcomes we evaluate, HLE and SimpleQA supply most hard queries, and with \nTestHard{} hard test queries the intervals are wide.
-\jev\ and Luna Decisions were scored once per request, both Luna routers judge answers from OpenAI models, we used one threshold for all rungs, and the trained and dataset-ID routers are trained and tested on the same seven benchmarks.
+Several limitations qualify these findings.
+First, our evaluation simulates cascades over precomputed outputs rather than live traffic, and the hard/regular split is defined from the same thirteen-model outcome matrix we evaluate on.
+Second, HLE and SimpleQA account for most of the hard subset, and with \nTestHard{} hard test queries the bootstrap intervals remain wide.
+Third, \jev\ and Luna Decisions were queried once per request rather than averaged across repeated samples, and both Luna routers evaluate candidate answers that include OpenAI models.
+Fourth, we used a single escalation threshold shared across all rungs, and both the trained and dataset-ID routers were trained and evaluated on the same seven benchmarks.
 
 \section{Conclusion}
 \label{sec:conclusion}
-Cascade routers do not fail on hard queries because their confidence is badly calibrated.
-For the routers we tested, confidence on hard queries does not rank right answers above wrong ones at all, and the one router that does better mostly learned the benchmark.
-Cheap, task-specific signal and evaluations that control for model and benchmark identity look like a better use of effort than better-calibrated general models.
+In our experiments, cascade routers struggled on hard queries due to a lack of discrimination rather than miscalibration.
+General-purpose routers scored near chance when ranking correct answers above incorrect ones on hard queries, and the supervised router's higher AUROC largely reflected benchmark identity.
+Investing in lightweight task-specific signals, alongside evaluations that control for both rung and benchmark identity, appears more promising than relying on calibration-focused general models alone.

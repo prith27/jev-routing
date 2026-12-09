@@ -1,8 +1,9 @@
 \begin{abstract}
-Cascade routers try a cheap language model first and pay for a stronger one only when a confidence score doubts the cheap answer, yet they often fail to beat the best single model, especially on hard queries.
-We ask which part of confidence is missing: calibration (do the scores mean what they say) or discrimination (are right answers scored above wrong ones).
-We test \jev, a decision model sold as trained for calibration, against OpenAI's \texttt{gpt-6-luna} in two forms, a trained classifier and three controls, on \nSample{} queries with recorded answers from thirteen models.
-On hard queries no general-purpose router ranks right answers above wrong ones from the query alone, even when the ladder could solve the query.
-The trained classifier does better, but a classifier that only knows the dataset name does about as well.
-Calibration is not the bottleneck: one fitted temperature fixes much of it without moving any router's cost-accuracy curve.
+Cascade routers send a query to a cheap language model first and only call a more expensive model if a confidence score flags the initial output as likely wrong.
+In practice, cascades frequently fail to outperform simply using the best single model, particularly on harder inputs.
+In this paper we test whether that failure comes from poor calibration (whether predicted probabilities match empirical accuracy) or poor discrimination (whether correct answers receive higher scores than incorrect ones).
+Using \nSample{} queries with recorded outputs from thirteen models, we evaluate \jev\ (a hosted decision model marketed as trained for calibrated probabilities) against OpenAI's \texttt{gpt-6-luna} (both behind its Decisions API and as a standard chat model), a supervised embedding classifier, and three controls.
+On hard queries, none of the general-purpose routers rank correct answers above incorrect ones from the query alone, even on the subset of hard queries that the ladder can solve.
+The supervised classifier achieves higher discrimination, though a baseline that only receives the benchmark name performs nearly as well.
+Meanwhile, post-hoc temperature scaling substantially lowers calibration error while leaving every router's cost-accuracy curve unchanged, indicating that discrimination rather than calibration is the main limiting factor.
 \end{abstract}

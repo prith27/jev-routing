@@ -1,18 +1,18 @@
 \section{Introduction}
 \label{sec:intro}
-Most requests do not need the strongest model.
-A cascade router uses this by sending a query to a cheap model first and escalating only when a confidence score says the answer is probably wrong~\citep{chen2023frugalgpt,ding2024hybridllm}.
-It often does not pay off.
-LLMRouterBench found that several recent routers, commercial ones among them, do not reliably beat a simple baseline, and that on queries at most three of its models get right, the two routers it reports reach only $24.6\%$ and $23.2\%$ accuracy~\citep{li2026llmrouterbench}.
+Running the largest available language model on every incoming prompt is expensive, and for many routine queries a cheaper model already produces the right answer.
+Cascade routers try to exploit this gap by calling a cheap model first and escalating to a stronger one only when a confidence estimate suggests the cheap response may be wrong~\citep{chen2023frugalgpt,ding2024hybridllm}.
+Despite the appeal of the idea, recent benchmark results are mixed.
+In LLMRouterBench, several published and commercial routers failed to reliably beat simple baselines, and on hard queries solved by at most three models in the pool, the two reported routers achieved only $24.6\%$ and $23.2\%$ accuracy~\citep{li2026llmrouterbench}.
 
-The usual fix people suggest is better uncertainty, but that phrase hides two different properties.
-\emph{Calibration} asks whether a score of $0.8$ really means right $80\%$ of the time.
-\emph{Discrimination} asks whether right answers get higher scores than wrong ones.
-A threshold router cannot work without discrimination, whereas poor calibration mostly means the threshold has to be tuned~\citep{guo2017calibration}.
-We could not find earlier work that measures the two separately for routers.
+A common diagnosis is that routers need better uncertainty estimates, but ``uncertainty'' bundles together two distinct properties.
+\emph{Calibration} measures whether a predicted probability of $0.8$ corresponds to an $80\%$ empirical accuracy rate.
+\emph{Discrimination} measures whether correct answers are ranked above incorrect ones.
+A threshold-based cascade depends directly on discrimination; by contrast, miscalibration can often be absorbed simply by adjusting the escalation threshold~\citep{guo2017calibration}.
+To our knowledge, prior router evaluations have not separated these two quantities.
 
-\jev, a hosted model from TypeSafe AI, gives us a direct test, because it is sold as trained for calibrated decisions~\citep{typesafe2026docs}.
-If calibration were what holds routers back, \jev\ should route better.
-We compare it with OpenAI's model behind the same interface~\citep{openai2026decisions}, the same OpenAI model used as a chat assistant, a classifier trained on labels, and controls, with and without the candidate model's answer in view.
-We find that on hard queries the general-purpose routers cannot tell right from wrong, that the trained router's edge is mostly knowledge of the benchmark, and that calibration is easy to repair but does not change routing.
-Model answers come from a public release and every router response is cached, so all tables and figures can be rebuilt without API keys.
+\jev, a hosted decision model from TypeSafe AI, lets us test this distinction directly because it is specifically described as trained for calibrated probability outputs~\citep{typesafe2026docs}.
+If calibration were the main reason cascades underperform, a calibration-focused model like \jev\ should yield better routing trade-offs.
+We compare \jev\ against OpenAI's model accessed through the same Decisions API format~\citep{openai2026decisions}, the same OpenAI model prompted as a standard chat assistant, a supervised classifier trained on labeled examples, and three reference controls, evaluating both query-only routing and query+answer cascading.
+Across our experiments, general-purpose routers show near-chance discrimination on hard queries, the supervised router's advantage on those queries comes largely from recognizing which benchmark a prompt belongs to, and post-hoc temperature scaling reduces calibration error without altering routing curves.
+Because all candidate model outputs come from a public dataset release and every router response is cached, the full set of tables and figures can be reproduced without API keys.

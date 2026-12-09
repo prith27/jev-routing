@@ -1,11 +1,12 @@
 \section{Background and related work}
 \label{sec:background}
-A \emph{ladder} orders $K$ models from cheapest to most expensive.
-For query $q$ and rung $k$ a router outputs $p_{qk}$, its estimate that model $k$ is right.
-The cascade accepts the first rung with $p_{qk}\ge\tau$, the top rung always answers, and sweeping $\tau$ traces accuracy against cost.
-We measure calibration with expected calibration error (ECE) and discrimination with AUROC, where $0.5$ is a coin flip.
-Table~\ref{tab:abc} shows the two are independent.
-Temperature scaling, $p\mapsto\sigma(\mathrm{logit}(p)/T)$ with $T$ fitted on held-out data~\citep{guo2017calibration}, is monotone, so it can fix calibration but never changes AUROC.
+We define a \emph{ladder} as an ordered sequence of $K$ candidate models arranged from cheapest to most expensive.
+Given a query $q$ and a rung $k$, a router produces a score $p_{qk}$ estimating the probability that model $k$ answers correctly.
+Under a threshold cascade, the system accepts the first rung with $p_{qk}\ge\tau$ and defaults to the top rung if no earlier rung clears the threshold.
+Sweeping $\tau$ traces out an accuracy-versus-cost curve.
+We evaluate calibration via expected calibration error (ECE) and discrimination via AUROC, where $0.5$ corresponds to random ranking.
+As the toy example in Table~\ref{tab:abc} illustrates, these two properties can vary independently.
+Temperature scaling, $p\mapsto\sigma(\mathrm{logit}(p)/T)$ with $T$ fitted on validation data~\citep{guo2017calibration}, is strictly monotone, so it can improve ECE while leaving AUROC identically unchanged.
 
 \begin{table}[H]
 \centering
@@ -19,22 +20,24 @@ B (overconfident) & $0.99,\,0.98,\,0.95,\,0.94$ & no & $1.0$ & works only at $\t
 C (good) & $0.95,\,0.90,\,0.20,\,0.30$ & roughly & $1.0$ & works near $\tau=0.5$ \\
 \bottomrule
 \end{tabular}
-\caption{A made-up example with two right (R) and two wrong (W) answers per router.}
+\caption{Toy example with two right (R) and two wrong (W) answers per router, showing that calibration and discrimination can move independently.}
 \label{tab:abc}
 \end{table}
 
-\jev\ takes a state, here a query or a query plus an answer, and questions with labeled options, and returns a probability for each option~\citep{typesafe2026docs}.
-It is hosted only and cannot be fine-tuned, and we found no technical report on its training, so we treat its calibration as a claim to check.
-The one independent study we know of reports mixed calibration results against LLMs~\citep{denney2026jev}.
-OpenAI's \texttt{gpt-6-luna} has the same kind of interface through a Decisions API~\citep{openai2026decisions}, which gives a like-for-like control.
+\jev\ accepts a state description (in our setup, either the query alone or the query paired with a candidate answer) along with labeled options, and returns a probability distribution over those options~\citep{typesafe2026docs}.
+Because it is a hosted API with no fine-tuning access and no public technical report describing its training procedure, we treat its calibration properties as an empirical question.
+The only independent evaluation we are aware of found mixed calibration performance relative to standard LLMs~\citep{denney2026jev}.
+OpenAI's \texttt{gpt-6-luna} exposes a matching Decisions API~\citep{openai2026decisions}, which lets us hold the interface constant and compare the underlying models directly.
 
-Earlier work builds routers, from learned cascades~\citep{chen2023frugalgpt} to difficulty-based~\citep{ding2024hybridllm} and preference-trained routers~\citep{ong2024routellm}, and compares them on recorded outputs~\citep{hu2024routerbench,li2026llmrouterbench}.
-None of it separates calibration from discrimination.
-Language models can judge their own answers to a degree~\citep{kadavath2022know}, verbalized probabilities can beat token probabilities on calibration~\citep{tian2023justask}, and models stay overconfident when asked for a number~\citep{xiong2024can}.
-LLM judges can also favor their own outputs~\citep{panickssery2024selfpref}.
+Prior routing literature spans learned cascades~\citep{chen2023frugalgpt}, query-difficulty predictors~\citep{ding2024hybridllm}, and preference-trained routers~\citep{ong2024routellm}, alongside offline evaluation suites built on precomputed model outputs~\citep{hu2024routerbench,li2026llmrouterbench}.
+These studies generally report end-to-end cost-accuracy curves without decomposing router confidence into calibration and discrimination.
+Related work on LLM confidence shows that models can partially evaluate their own answers~\citep{kadavath2022know}, that verbalized probabilities can be better calibrated than raw token probabilities~\citep{tian2023justask}, and that models remain overconfident when asked for numerical confidence scores~\citep{xiong2024can}.
+LLM evaluators have also been shown to exhibit self-preference when judging their own generations~\citep{panickssery2024selfpref}.
 
 \label{sec:rqs}
-We expected \jev\ to be better calibrated (H1) but not more discriminative from the query alone (H2), discrimination rather than calibration to predict routing gains (H3), the answer to matter more than calibration training (H4), and temperature scaling to recover most of \jev's calibration edge (H5).
-H5 turned out to have a catch.
-With one threshold swept over all values, any increasing rescaling of the scores leaves the reachable routing policies unchanged, and $\tau=0.5$ is a fixed point of temperature scaling.
-Calibration can only matter when the threshold is read off the probabilities, so we test it at a fixed $\tau=0.5$.
+Before running the full evaluation, we formulated five hypotheses.
+We expected \jev\ to achieve lower ECE than the baselines (H1), while showing no advantage in query-only discrimination (H2).
+We further expected discrimination rather than calibration to correlate with routing gains (H3), and expected access to the candidate answer to help more than calibration-focused training (H4).
+Finally, we hypothesized that temperature scaling would recover most of \jev's calibration advantage (H5).
+On closer inspection, H5 has an important subtlety: when a single threshold $\tau$ is swept over all possible values, any strictly increasing transformation of the scores yields the exact same family of routing policies, and $\tau=0.5$ is a fixed point of temperature scaling.
+Calibration can therefore affect routing only when a fixed threshold is interpreted directly as a probability, which we test at $\tau=0.5$.
