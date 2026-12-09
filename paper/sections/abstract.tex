@@ -3,7 +3,7 @@ Cascade routers send a query to a cheap language model first and only call a mor
 In practice, cascades frequently fail to outperform simply using the best single model, particularly on harder inputs.
 In this paper we test whether that failure comes from poor calibration (whether predicted probabilities match empirical accuracy) or poor discrimination (whether correct answers receive higher scores than incorrect ones).
 Using \nSample{} queries with recorded outputs from thirteen models, we evaluate \jev\ (a hosted decision model marketed as trained for calibrated probabilities) against OpenAI's \texttt{gpt-6-luna} (both behind its Decisions API and as a standard chat model), a supervised embedding classifier, and three controls.
-On hard queries, none of the general-purpose routers rank correct answers above incorrect ones from the query alone, even on the subset of hard queries that the ladder can solve.
-The supervised classifier achieves higher discrimination, though a baseline that only receives the benchmark name performs nearly as well.
+On hard queries, none of the general-purpose routers rank correct answers above incorrect ones from the query alone, even on the subset of hard queries that our three-model ladder can solve.
+The supervised classifier achieves higher discrimination, though a baseline that only receives the benchmark name performs about as well.
 Meanwhile, post-hoc temperature scaling substantially lowers calibration error while leaving every router's cost-accuracy curve unchanged, indicating that discrimination rather than calibration is the main limiting factor.
 \end{abstract}

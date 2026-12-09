@@ -16,5 +16,5 @@ Fourth, we used a single escalation threshold shared across all rungs, and both 
 \section{Conclusion}
 \label{sec:conclusion}
 In our experiments, cascade routers struggled on hard queries due to a lack of discrimination rather than miscalibration.
-General-purpose routers scored near chance when ranking correct answers above incorrect ones on hard queries, and the supervised router's higher AUROC largely reflected benchmark identity.
-Investing in lightweight task-specific signals, alongside evaluations that control for both rung and benchmark identity, appears more promising than relying on calibration-focused general models alone.
+General-purpose routers scored near chance when ranking correct answers above incorrect ones on hard queries, the supervised router's higher AUROC largely reflected benchmark identity, and none of the routers we tested beat simply using the best single model.
+Cheap, task-specific signals and evaluations that control for model and benchmark identity are a better bet than better-calibrated general models.

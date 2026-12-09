@@ -10,9 +10,11 @@ A common diagnosis is that routers need better uncertainty estimates, but ``unce
 \emph{Discrimination} measures whether correct answers are ranked above incorrect ones.
 A threshold-based cascade depends directly on discrimination; by contrast, miscalibration can often be absorbed simply by adjusting the escalation threshold~\citep{guo2017calibration}.
 To our knowledge, prior router evaluations have not separated these two quantities.
+Our question is therefore a narrow one: when cascades fail on hard queries, is it because the confidence scores are badly calibrated, or because they cannot tell right answers from wrong ones?
 
 \jev, a hosted decision model from TypeSafe AI, lets us test this distinction directly because it is specifically described as trained for calibrated probability outputs~\citep{typesafe2026docs}.
 If calibration were the main reason cascades underperform, a calibration-focused model like \jev\ should yield better routing trade-offs.
 We compare \jev\ against OpenAI's model accessed through the same Decisions API format~\citep{openai2026decisions}, the same OpenAI model prompted as a standard chat assistant, a supervised classifier trained on labeled examples, and three reference controls, evaluating both query-only routing and query+answer cascading.
+Our evidence points to the second explanation.
 Across our experiments, general-purpose routers show near-chance discrimination on hard queries, the supervised router's advantage on those queries comes largely from recognizing which benchmark a prompt belongs to, and post-hoc temperature scaling reduces calibration error without altering routing curves.
 Because all candidate model outputs come from a public dataset release and every router response is cached, the full set of tables and figures can be reproduced without API keys.

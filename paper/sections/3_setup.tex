@@ -6,7 +6,7 @@ We build our benchmark from the LLMRouterBench release~\citep{li2026llmrouterben
 Our slice includes thirteen models across seven benchmarks (AIME, LiveMathBench, LiveCodeBench, GPQA, HLE, MMLU-Pro, and SimpleQA), excluding tasks whose outputs are code patches, multi-step agent traces, or pairwise preference judgments.
 In SimpleQA, the parsed-answer field in the raw data contains the grader's verdict, so we strip it and never expose it to any router.
 We label a query \emph{hard} if only one or two of the thirteen models answer it correctly and \emph{regular} if three or more do; the \nUnsolvable{} queries solved by none of the thirteen models are removed.
-Because hard queries make up only $\natHardPct\%$ of the remaining pool, we draw a balanced sample of $\nSampleHard$ hard and $\nSampleHard$ regular queries and split them $50/20/30$ into train, validation, and test sets, stratified by dataset and difficulty.
+Because hard queries make up only $\natHardPct\%$ of the remaining pool, we draw a balanced sample of $\nSampleHard$ hard and $\nSampleRegular$ regular queries and split them $50/20/30$ into train, validation, and test sets, stratified by dataset and difficulty.
 Most hard queries come from HLE and SimpleQA.
 The training split is used to fit the supervised router and select the ladder, the validation split is used to choose prompts, temperatures, and thresholds, and all reported metrics come from the held-out test split.
 Since difficulty is defined across all thirteen models, we also track the \nTestHardSolv{} hard test queries that at least one model on our three-rung ladder answers correctly.
